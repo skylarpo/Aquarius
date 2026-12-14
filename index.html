@@ -133,6 +133,59 @@ for(let g of [geos.k,geos.i]){let m=new T.InstancedMesh(g,std('white',{flatShadi
 let clouds=[]
 for(let j=0;j<12;j++)for(let k=-2;k<=2;k++)clouds.push(new T.SphereGeometry(2.6-Math.abs(k)*.6,10,8).translate(j*9-54+k*1.6,11+j%4*2,-29-j%3*9))
 let cloud=batch(clouds,std('white'));update.push(()=>{cloud.position.x=time*.22%108;for(let [k,m] of batches)if(k.startsWith('_'))m.visible=O.getDistance()<26})
+const div=(id,html)=>{let d=document.createElement('div');d.id=id;d.innerHTML=html;document.body.append(d);return d}
+div('style',`<style>
+#brand,#nav,#hud,.sheet,#toggle,#legend,#log{position:fixed;z-index:2;background:#fffcf4ed;backdrop-filter:blur(16px);border:1px solid #fff9;box-shadow:0 5px 15px #47291112,0 16px 45px #33241815;border-radius:18px;padding:6px}
+#brand{left:22px;top:22px;padding:15px 21px;display:flex;align-items:center;gap:13px}#brand i{background:#db6a41;color:white;width:46px;text-align:center;border-radius:16px;font:34px/46px Georgia}strong{font-size:23px;letter-spacing:.5px}small{display:block;font:700 10px ui-monospace,monospace;letter-spacing:2px;color:#996044;margin-bottom:4px}
+#nav{left:22px;top:114px}#nav button{padding:9px 13px}#hud{bottom:24px;left:50%;transform:translateX(-50%);display:flex;align-items:center;border-radius:30px;padding:9px 14px;white-space:nowrap}#hud button{font-size:12px;min-width:54px;border-radius:16px}#hud i{display:block;font:22px/26px system-ui}#clock{font:italic bold 26px Georgia;padding:0 17px 0 8px}#hud button:nth-child(6){margin-left:12px}#toggle,.handle{display:none}.sheet,#log{padding:20px;overflow:auto;max-height:calc(100dvh - 132px);border-radius:22px;top:21px;right:21px;width:318px;z-index:4}#card{left:22px;top:185px;width:340px;max-height:calc(100dvh - 300px)}#log{max-height:46vh;font-size:13px}.close{float:right;font-size:21px;width:44px}h2{margin:7px 0 18px}p{line-height:1.7}input,select{width:100%;background:#eeeae0;margin:6px 0 10px}.row{width:100%;text-align:left;border-bottom:1px solid #37250014}.chip{background:white;border-radius:99px;box-shadow:0 2px 8px #4a2a1414;margin:3px;font-size:13px}summary{padding-top:12px}details button{padding-left:24px;color:#466360}.num{display:inline-block;padding:12px;background:#f7e8cd;border-radius:14px;margin:3px}.num b{font:italic 32px Georgia;color:#b74e2c}#legend{bottom:119px;left:50%;transform:translateX(-50%);font-size:12px;padding:9px 16px;white-space:nowrap}.teacher{background:#315e61;color:white;font-size:11px}.pin{background:#db6a41;color:white;font-size:18px;padding:4px 8px}[hidden]{display:none!important}#thumb{width:150px;display:block;margin:auto}
+</style>`)
+const btn=(t,id)=>'<button id="'+id+'">'+tr(t)+'</button>',pad=n=>String(Math.floor(n)).padStart(2,'0'),circle='①②③④⑤⑥⑦',route=f=>I[f.a].title+' → '+I[f.b].title,levels={official:tr('已確認|Confirmed'),thematic:tr('主題相關|Related'),pending:tr('待確認|Pending')}
+div('brand','<i>♒︎</i><div><small>AQUARIUS · '+tr('政策島|POLICY ISLES')+'</small><strong>'+tr('AI 學程群島|AI Campus')+'</strong></div>')
+div('nav',btn('⌖ 全景|⌖ Map','all')+btn('☰ 清單|☰ List','list')+btn('? 說明|? Help','help'))
+let card=div('card',''),side=div('side',''),log=div('log',''),legend=div('legend',tr('━━ 已確認　┄┄ 主題相關　··· 待確認|━━ Confirmed　┄┄ Related　··· Pending')),hud=div('hud','<div id=clock></div>'+['◒ 清晨|Dawn','☀ 白天|Noon','◓ 黃昏|Dusk','☾ 夜晚|Night','♙ 名牌|Names','♧ 搬運|Carry','⌁ 協作線|Links','Ⅱ 暫停|Pause','⊞ 鳥瞰|Aerial','≡ 日誌|Log'].map((x,i)=>btn('<i>'+x[0]+'</i>'+tr(x.slice(2)),'h'+i)).join(''))
+card.className=side.className='sheet';for(let d of [side,card,legend,log])d.hidden=true
+let buttons=[],pins=[],flags=[false,true,false,false,false,false],tab=0
+function row(t,obj,cls='row'){return '<button class="'+cls+'" data-id="'+(buttons.push(obj)-1)+'">'+t+'</button>'}
+document.addEventListener('click',e=>{let b=e.target.closest('[data-id]');if(b)pick(buttons[b.dataset.id])})
+function panel(d,title,content){d.hidden=false;d.scrollTop=0;d.innerHTML='<div class=handle></div><button class=close aria-label="Close">×</button><h2>'+title+'</h2>'+content;d.querySelector('.close').onclick=()=>{d.hidden=true;if(d===card)clear();dirty=true};dirty=true}
+function fly(p,offset,shift=false){let t=p.clone();if(shift){if(mobile())t.y-=offset.length()*.105;else t.addScaledVector(V(offset.z,0,-offset.x).normalize(),-Math.min(1.5,offset.length()*.12))}
+flight={a:K.position.clone(),b:O.target.clone(),c:t.clone().add(offset),t,start:performance.now()};dirty=true}
+function clear(){chosen=null;card.hidden=true;for(let o of pins)S.remove(o);pins=[];tags=tags.filter(t=>t.o.parent);dirty=true}
+function related(s){return F.filter(f=>[f.a,f.b].includes(s.i))}
+function listing(){log.hidden=true;flags[5]=false;if(mobile())clear();panel(side,tr('探索群島|Explore'),'<input id=query placeholder="'+tr('搜尋課程、老師或主題|Search the campus')+'">'+btn('政策主題|Topics','topics')+btn('協作關係|Links','links')+'<div id=results></div>')
+function search(){let q=$('query').value.trim().toLowerCase(),has=x=>x.toLowerCase().includes(q);$('topics').classList.toggle('on',!tab);$('links').classList.toggle('on',!!tab)
+$('results').innerHTML=(tab?F.filter(f=>has(route(f)+f.c)).map(f=>row(route(f)+' · '+f.c,f)):I.map(s=>{let items=s.items.map((o,j)=>has(s.title+o.name)?row(circle[j]+' '+o.name,o):'').join('')+(s.teacher&&has(s.teacher.name+s.title)?row(s.teacher.name,s.teacher):'');return items?'<details '+(q?'open':'')+'><summary>'+pad(s.i+1)+'　'+s.title+'</summary>'+row(tr('前往島嶼|Visit island')+' ↗',s)+items+'</details>':''})).join('')||tr('沒有符合結果|No matches')}
+$('query').oninput=search;$('topics').onclick=()=>{tab=0;search()};$('links').onclick=()=>{tab=1;search()};search()}
+$('list').onclick=()=>side.hidden?listing():side.hidden=true
+$('all').onclick=()=>{clear();side.hidden=log.hidden=true;flags[4]=flags[5]=false;fly(center,home())}
+function help(){clear();side.hidden=true;panel(card,tr('歡迎來到政策島|Welcome'),tr('<p>① 拖曳旋轉、滾輪縮放。手機用一指平移，雙指旋轉或縮放。</p><p>② 點島名看課程，點綠色名牌認識老師。</p><p>③ 打開協作線，跟著學生探索跨島任務。</p>|<p>① Drag to orbit and scroll to zoom. On touch screens pan with one finger and rotate or pinch with two.</p><p>② Pick an island or a teal faculty label.</p><p>③ Turn on links to follow student missions.</p>')+btn('參訪紀錄|Visitor stats','stats')+'<p>'+tr('示範市 · 師資與數據皆為虛構|Demo city · Fictional faculty and curriculum')+'</p>');$('stats').onclick=stats}
+let stats=()=>{}
+$('help').onclick=help
+function thumbnail(o){let scene=new T.Scene,cam=new T.PerspectiveCamera(32,1,.1,20);scene.add(new T.HemisphereLight(0xffffff,0x998877,2));let l=new T.DirectionalLight(0xffefcc,2);l.position.set(3,6,4);scene.add(l)
+for(let [,m,list] of batches)for(let part of list)if(part.obj===o){let x=new T.Mesh(m.geometry,std(part.color));x.applyMatrix4(part.m);scene.add(x)}
+let box=new T.Box3().setFromObject(scene),p=box.getCenter(V());cam.position.copy(p).addScaledVector(V(.5,.55,1).normalize(),box.getSize(V()).length()*1.7);cam.lookAt(p)
+let target=new T.WebGLRenderTarget(160,160,{colorSpace:T.SRGBColorSpace}),pixels=new Uint8Array(160*160*4);R.setRenderTarget(target);R.render(scene,cam);R.readRenderTargetPixels(target,0,0,160,160,pixels);R.setRenderTarget(null);$('thumb').getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(pixels.buffer),160),0,0);target.dispose();scene.children.forEach(x=>x.material?.dispose())}
+pick=o=>{if(!o)return;clear();side.hidden=true;flags[4]=false;chosen=o;let s=o.s||o,f=o.flow||(o.level&&o)
+if(f){panel(card,route(f),'<small>'+levels[f.level]+'</small><p>'+f.grade+' · '+tr('搬運|Carrying')+' '+f.c+'</p>'+[f.a,f.b].map(i=>row(I[i].title,I[i],'chip')).join(''));fly(o.p||I[f.a].p.clone().lerp(I[f.b].p,.5),o.p?V(1.6,2.5,3.2):V(2.75,5.3,6.2).multiplyScalar(1+I[f.a].p.distanceTo(I[f.b].p)/7),true);return}
+fly(o.p,o.s?V(1.6,2.5,3.2):V(2.75,5.3,6.2),true)
+if(o.bio){panel(card,o.name,'<p>'+o.bio+'</p>'+row(s.title,s));return}
+if(o.model){panel(card,o.name,'<canvas width=160 height=160 style="transform:scaleY(-1)" id=thumb></canvas><p>'+o.desc+'</p>'+o.facts.map(x=>'<span class=num>'+x.replace(/\d+/,'<b>$&</b>')+'</span>').join('')+'<p>'+[1,2,4].map(y=>'<span style="opacity:'+(o.year===y?1:.4)+'">'+tr('第 |Year ')+(y===2?'2–3':y)+tr(' 年| ')+'</span>').join(' → ')+'</p>'+row('← '+s.title,s));thumbnail(o);return}
+panel(card,'<em>'+pad(s.i+1)+'</em> '+s.title,'<p>'+s.items[0].desc+'</p>'+(s.teacher?row('♙ '+s.teacher.name,s.teacher,'chip'):'')+s.items.map((x,i)=>row(circle[i]+'　'+x.name,x)).join('')+'<p>'+tr('協作關係|Connections')+'</p>'+related(s).map(f=>row(route(f),f,'chip')).join(''))
+s.items.forEach((x,i)=>{let a=x.p.clone().add(V(0,i?.68:1.48,0)),b=a.clone().add(V(0,.55,0)),line=new T.Line(new T.BufferGeometry().setFromPoints([a,b]),new T.LineBasicMaterial({color:coral,depthTest:false,transparent:true}));S.add(line);pins.push(line,label(circle[i],b,x,'pin'))})}
+let ray=new T.Raycaster,down
+window.addEventListener('pointerdown',e=>{flight=null;down=e.isPrimary?[e.clientX,e.clientY]:null},true)
+R.domElement.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;ray.setFromCamera(new T.Vector2(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2),K);for(let h of ray.intersectObjects(hits,false)){if(!h.object.visible)continue;let d=h.object.userData,obj=d.obj||d.list?.[h.instanceId]?.obj;if(obj){pick(obj);return}}})
+window.onkeydown=e=>{if(e.key==='Escape'){clear();side.hidden=log.hidden=true;flags[5]=false}if(e.target.matches('input,select')||!e.key.startsWith('Arrow'))return;let v=new T.Spherical().setFromVector3(K.position.clone().sub(O.target));v.theta+=e.key==='ArrowLeft'?-.12:e.key==='ArrowRight'?.12:0;v.phi+=e.key==='ArrowUp'?-.1:e.key==='ArrowDown'?.1:0;K.position.setFromSpherical(v).add(O.target);flight=null;dirty=true}
+let showLog=()=>{}
+for(let j=0;j<10;j++)$('h'+j).onclick=()=>{if(j<4)min=[360,720,1080,1260][j];else{let k=j-4;flags[k]=!flags[k];paused=flags[3];if(k===4){clear();fly(center,flags[k]?V(.01,42,6):home())}if(k===5){side.hidden=true;log.hidden=!flags[k];if(flags[k])showLog()}}dirty=true}
+let last='',lastObj
+update.push(()=>{
+if(flight){let {a,b,c,t,start}=flight,x=motion.matches?1:Math.min(1,(performance.now()-start)/800),f=x<.5?4*x**3:1-4*(1-x)**3;K.position.lerpVectors(a,c,f);O.target.lerpVectors(b,t,f);K.lookAt(O.target);if(x===1){flight=null;O.minPolarAngle=flags[4]?0:25*P/180}}
+$('clock').textContent=pad(min/60)+':'+pad(min%60);flags.forEach((v,i)=>$('h'+(4+i)).classList.toggle('on',v))
+let active=DATA.dayCycle.filter(x=>x[0]<=min).at(-1)[1],s=chosen?.s||chosen
+if(last!==active||lastObj!==chosen){last=active;lastObj=chosen
+for(let x of I){x.tag.element.classList.toggle('on',s===x);x.tag.element.style.opacity=s&&s!==x?.54:1}
+for(let [,m,list] of batches){list.forEach(({color,obj},i)=>{if(!obj?.model)return;let c=C(color);if(active.split(' ').includes(obj.id))c.lerp(C('#fcea8b'),.22);if(obj===chosen||obj.s===chosen)c.lerp(C(coral),.22);m.setColorAt(i,c)});m.instanceColor.needsUpdate=true}}})
 motion.onchange=()=>dirty=true
 let prev=0
 function frame(now){let dt=Math.min(.08,(now-prev)/1000);prev=now;if(paused||motion.matches)dt=0;if(dt){min=(min+dt*10)%1440;time+=dt;dirty=true}
