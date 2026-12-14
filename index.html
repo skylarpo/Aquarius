@@ -89,6 +89,50 @@ for(let b of I.slice(0,i))if(p.distanceTo(b.p)<4){let j=(Math.round(Math.atan2(b
 s.tag=label('<b>'+String(i+1).padStart(2,'0')+'</b> '+s.title,p.clone().add(V(0,-.12,1.95)),s)
 }
 batch(walls,sea);batch(paths,std('#e4d6c3'));batch(bands,std('#dc835c'));batch(wood,std('#b48560'));for(let [a,c,opacity] of [[foam,'white',.55],[shallows,'#c3fafa',.24]])batch(a,new T.MeshBasicMaterial({color:c,transparent:true,opacity,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1}))
+let geos={b:new T.BoxGeometry,r:new RoundedBoxGeometry(1,1,1,2,.12),c:new T.CylinderGeometry(.5,.5,1,14),k:new T.ConeGeometry(.5,1,12),h:new T.ConeGeometry(.71,1,4).rotateY(P/4),s:new T.SphereGeometry(.5,14,10),d:new T.SphereGeometry(.5,16,8,0,2*P,0,P/2),t:new T.TorusGeometry(.42,.065,7,22),i:new T.IcosahedronGeometry(.5,1),g:new T.BoxGeometry,l:new T.SphereGeometry(.5,8,6)},parts={},base,owner,scale,small=false
+const coral='#db6a41',cream='#fff5db',ink='#293642',gold='#ffbf39',teal='#39888e',pink='#f2a9b9',brown='#ad7151',green='#87b86b',palette=[coral,teal,'#687ac0',gold,pink]
+function start(p,obj,size=1){base=p;owner=obj;scale=size}
+function add(kind,color,x,y,z,w,h=w,d=w,rz=0,ry=0){
+let m=new T.Matrix4().makeRotationFromEuler(new T.Euler(0,ry,rz)).scale(V(w,h,d).multiplyScalar(scale*(1+(random()-.5)*.0144))).setPosition(base.clone().addScaledVector(V(x,y,z),scale))
+;(parts[(small?'_':'')+kind]??=[]).push({kind,m,color,obj:owner})}
+function model(type,a){
+let B=(...args)=>add('r',...args),ball=(...args)=>add('s',...args)
+B(cream,0,.04,0,1,.09,.86)
+switch(type){
+case 'camera':B(ink,0,.42,0,.95,.68,.55);B(a,0,.79,0,.45,.16,.35);ball(teal,0,.43,.29,.52,.52,.21);add('t',cream,0,.43,.39,.55);break
+case 'robot':B(a,0,.38,0,.58,.6,.46);B(cream,0,.91,0,.95,.64,.67);B(ink,0,.92,.33,.77,.39,.1);for(let x of [-1,1]){ball('#72fafa',x*.16,.94,.39,.1);B(a,x*.41,.41,0,.17,.42,.27,x*.33)}add('c',ink,0,1.3,0,.04,.2);ball(coral,0,1.43,0,.16);break
+case 'cup':B(ink,0,.2,0,.58,.26,.5);add('c',gold,0,.5,0,.17,.5);ball(gold,0,.84,0,.72,.66,.68);add('c',gold,0,1,0,.75,.25);for(let x of [-.37,.37])add('t',gold,x,.89,0,.49);break
+case 'globe':ball('#55a9cd',0,.73,0,.92);for(let i=0;i<7;i++)ball(green,.36*cos(i),.73+.31*sin(i),.24,.29,.23,.23);add('t',gold,0,.73,0,1.31);add('c',brown,0,.17,0,.53,.22);break
+case 'clock':ball(a,0,.62,0,1,1,.45);ball(cream,0,.62,.1,.86,.86,.38);B(ink,0,.75,.3,.045,.31,.04);B(ink,.1,.58,.3,.25,.05,.04,-.4);break
+case 'book':for(let j=0;j<3;j++){let y=.12+j*.26;for(let t of [0,.21])B(palette[j],(j-1)*.06,y+t,0,.92,.06,.69);B(cream,(j-1)*.06,y+.1,0,.86,.18,.64)}break
+case 'bus':B(gold,0,.43,0,.99,.55,.55);B(cream,0,.73,0,1,.1,.56);for(let x of [-.32,0,.32])B(ink,x,.53,.28,.24,.23,.04);for(let x of [-.3,.3])ball(ink,x,.2,.23,.26);break
+case 'court':B(teal,0,.1,0,.99,.06,.75);add('c',ink,.35,.36,0,.04,.54);B(cream,.35,.61,0,.32,.23,.06);ball(coral,-.16,.25,.12,.23);break
+case 'garden':for(let i=-1;i<2;i++){B(brown,i*.29,.13,0,.26,.15,.76);for(let z of [-.23,0,.23]){ball(green,i*.29,.25,z,.23);ball(i?pink:gold,i*.29,.36,z,.13)}}break
+case 'lab':case 'screen':case 'stage':B(brown,0,.15,0,.97,.16,.8);B(ink,0,.63,-.24,.92,.68,.12);for(let j=0;j<3;j++)B(j?a:cream,-.12,.8-j*.15,-.17,.59-j*.1,.05,.02);for(let x of [-.25,.25]){B(a,x,.35,.2,.23,.3,.22);ball('#f8c59e',x,.59,.2,.25)}break
+default:B('#f4ebdd',0,.43,0,.9,.76,.74);B('#a34e34',0,.82,0,1,.09,.85);add('h',type==='clinic'?teal:coral,0,1,0,1.07,.36,.95);B(brown,0,.29,.39,.21,.46,.06)
+for(let x of [-.29,.29])for(let z of [-.38,.38])add('g','#86a8a6',x,.51,z,.19,.24,.035)
+if(type==='hall'){B(cream,0,1.09,0,.4,.53,.41);add('h',teal,0,1.45,0,.49,.28,.5);ball(gold,0,1.62,0,.12);ball(ink,0,1.16,.22,.26,.26,.05);ball(cream,0,1.16,.24,.21,.21,.03)}
+if(type==='clinic')for(let w of [.1,.32])B(coral,0,.62,.42,w,.032/w,.03)
+}}
+function tree(n){add('c',brown,0,.32,0,.1,.62);if(n%3===0)for(let j=0;j<3;j++)add('k',['#498271','#72a563',green][j],0,.54+j*.21,0,.66-j*.12,.58);else for(let j=0;j<4;j++)add('s',n%3===1?[pink,'#ffced2'][j%2]:[green,'#a4ce76'][j%2],cos(j*2)*.14,.64+j*.082,sin(j*2)*.13,.49,.55,.49)}
+for(let s of I){
+s.items.forEach((o,j)=>{o.s=s;o.p=s.p.clone().add([V(0,0,-.58),V(-.78,0,.25),V(0,0,.76),V(.8,0,.18)][j]);start(o.p,o,j?.62:1.15);model(o.model,palette[s.i%5])})
+for(let j=0;j<6;j++){let a=j*P/3+P/6;start(s.nodes[j*2+1],s);add('c',ink,0,.19,0,.032,.4);add('l',cream,0,.41,0,.115)
+if(j!==1){start(s.p.clone().add(V(cos(a-.18)*1.47,0,sin(a-.18)*1.47)),s,.62+random()*.48);tree(s.i)}
+small=true;start(s.p.clone().add(V(cos(a+.21)*1.48,0,sin(a+.21)*1.48)),s);add('s',green,0,.11,0,.29,.23,.29);add('s',gold,0,.21,0,.08);small=false}}
+for(let [x,z] of [[-10,-7],[10,2],[-6,6],[6,6],[12,-10]]){
+start(V(x,-.18,z));add('s','#e9ce92',0,0,0,2,.58,1.6);add('s',green,0,.12,0,1.72,.5,1.38);if(x===10){for(let i=0;i<5;i++)add('c',i%2?coral:cream,0,.45+i*.29,0,.61-i*.05,.31);add('k',coral,0,1.98,0,.77,.48)}else tree(Math.abs(x))}
+for(let [x,z] of [[4,4],[-8,3],[9,-7],[-10,-3]]){start(V(x,-.14,z));add('r',coral,0,.04,0,.83,.18,.34);add('c',brown,0,.49,0,.036,.95);add('k',cream,0,.59,0,.61,.74,.09)}
+let solid=std('white',{roughness:.78}),batches=[]
+for(let [k,list] of Object.entries(parts)){let kind=list[0].kind,m=new T.InstancedMesh(geos[kind],'gl'.includes(kind)?glow:solid,list.length);list.forEach(({m:a,color},i)=>{m.setMatrixAt(i,a);m.setColorAt(i,C(color))});m.userData.list=list;m.castShadow=m.receiveShadow=true;S.add(m);hits.push(m);batches.push([k,m,list])}
+let noise=new SimplexNoise({random}),land=new T.PlaneGeometry(170,170,160,160).rotateX(-P/2),pos=land.attributes.position,colors=[]
+function height(x,z){let r=Math.hypot(x,z);return Math.floor((-1.7+T.MathUtils.smoothstep(r,16,44)*(10+noise.noise(x/10,z/10)*6+noise.noise(x/4,z/4)*1.7)*(z>0?.35:1))*3)/3}
+for(let i=0;i<pos.count;i++){let h=height(pos.getX(i),pos.getZ(i));pos.setY(i,h);colors.push(...C(h<0?'#8fb3ad':h<.5?'#d9c9a3':h<3?'#aec493':h<6?'#a3b986':h<10?'#6f8a62':'#b2a38d').toArray())}
+land.setAttribute('color',new T.Float32BufferAttribute(colors,3));mesh(land,std('white',{flatShading:true,vertexColors:true}))
+for(let g of [geos.k,geos.i]){let m=new T.InstancedMesh(g,std('white',{flatShading:true}),mobile()?600:2100);for(let i=0;i<m.count;i++){let a=random()*2*P,r=16+random()*36,x=r*cos(a),z=r*sin(a),h=height(x,z),w=.5+random();m.setMatrixAt(i,new T.Matrix4().makeScale(w,w*1.7,w).setPosition(x,h>0?h+w*.42:-4,z));m.setColorAt(i,C(['#638f75','#87ab6b','#50857b'][i%3]))}S.add(m)}
+let clouds=[]
+for(let j=0;j<12;j++)for(let k=-2;k<=2;k++)clouds.push(new T.SphereGeometry(2.6-Math.abs(k)*.6,10,8).translate(j*9-54+k*1.6,11+j%4*2,-29-j%3*9))
+let cloud=batch(clouds,std('white'));update.push(()=>{cloud.position.x=time*.22%108;for(let [k,m] of batches)if(k.startsWith('_'))m.visible=O.getDistance()<26})
 motion.onchange=()=>dirty=true
 let prev=0
 function frame(now){let dt=Math.min(.08,(now-prev)/1000);prev=now;if(paused||motion.matches)dt=0;if(dt){min=(min+dt*10)%1440;time+=dt;dirty=true}
