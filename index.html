@@ -1,30 +1,275 @@
-<!doctype html><html lang="zh-Hant"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Aquarius · AI 學程政策島</title><meta property="og:image" content="/preview.png"><link rel=icon href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%23db6a41'/%3E%3Cpath stroke='white' stroke-width='5' fill='none' d='M11 29l11-8 10 8 10-8 10 8M11 43l11-8 10 8 10-8 10 8'/%3E%3C/svg%3E">
-<style>
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(#fffdf9,#edddcf);overflow:hidden;color:#282825;font:15px "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}button,input,select,summary{font:inherit;color:inherit;cursor:pointer;border:none;border-radius:9px;background:transparent;min-height:44px;padding:8px;font-weight:650}button:hover,summary:hover{background:#fcea8b}button:active,.on{background:#252827!important;color:white!important}:focus-visible{outline:3px solid #db6a41}
-#load{position:fixed;inset:0;background:#fff8ef;display:grid;place-content:center;font-size:24px;z-index:99}.tag{min-height:27px;font-size:13px;padding:4px 11px;border-radius:99px;background:#fffaf0;box-shadow:0 2px 8px #4a2a1426;white-space:nowrap}.tag b,em{color:#cb542c;font:700 11px monospace}
-</style>
-<div id=load><strong>AQUARIUS</strong>正在組合政策城市…</div>
-<script type=importmap>{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-<script type=module>
-const en=new URLSearchParams(location.search).get('lang')==='en',tr=s=>s.split('|')[+en]||s.split('|')[0]
-const DATA={city:'示範市|Demo City',islands:[
-[0,-2,'數學|Math','線性代數|Linear algebra','向量拼圖|Vectors','機率實驗|Probability','微積分|Calculus','clock book garden lab'],
-[1,-2,'程式|Code','程式設計|Programming','演算法|Algorithms','除錯工作坊|Debugging','開源共筆|Open source','robot screen lab book'],
-[2,-2,'資料|Data','資料科學|Data science','統計圖表|Statistics','資料清理|Cleaning','開放資料|Open data','hall screen garden globe'],
-[-1,-1,'視覺|Vision','電腦視覺|Vision','物件辨識|Detection','影像分割|Segmentation','攝影社|Photo club','camera robot screen house'],
-[0,-1,'語言|NLP','自然語言處理|NLP','語音辨識|Speech','翻譯實作|Translation','語料標註|Annotation','book lab house screen'],
-[1,-1,'機器人|Robotics','自主機器人|Autonomy','感測器|Sensors','循跡車|Line tracking','控制理論|Control','robot lab bus book'],
-[2,-1,'競賽|Awards','創意金獎|Innovation prize','黑客松|Hackathon','海報獎|Poster prize','頒獎典禮|Ceremony','cup screen book stage'],
-[-2,0,'休閒|Play','社團小屋|Clubs','籃球社|Basketball','屋頂菜園|Gardening','音樂祭|Music fest','house court garden stage'],
-[-1,0,'專題|Projects','畢業專題|Capstone','原型設計|Prototype','使用者測試|User testing','成果展|Expo','hall robot lab stage'],
-[0,0,'研究|Research','深度學習|Deep learning','論文導讀|Journal club','模型訓練|Training','研究論壇|Symposium','globe book screen stage'],
-[1,0,'應用|Applied','智慧交通|Mobility','精準農業|Smart farming','醫療影像|Health AI','環境監測|Climate','bus garden clinic globe'],
-[-1,1,'共學|Hub','學習中心|Learning hub','讀書會|Study group','學伴時間|Peer tutoring','職涯講座|Careers','hall book clock stage']
-].map(([q,r,title,...a],i)=>({q,r,i,title:tr(title),items:a.pop().split(' ').map((model,j)=>({id:i+'-'+j,name:tr(a[j]),model,year:[1,2,2,4][j],desc:tr(['從生活案例探索|Explore real-life examples of ','與跨年級夥伴一起練習|Join a team for ','在小組中實作|Try a hands-on session in ','向同學分享|Share your work in '][j])+tr(a[j]),facts:[(2+j)+tr(' 人一組| per team'),(1+i%4)+tr(' 次活動| sessions')]}))})),
-teachers:[[0,'林沐|Lin','向量幾何|vector geometry'],[3,'葉晴|Yeh','影像分割|image segmentation'],[5,'周禾|Chou','機器人控制|robot control'],[9,'江澄|Chiang','深度學習|deep learning']],
-flows:[[0,1,'課本|books'],[1,5,'晶片|chips'],[2,4,'語料|texts'],[3,8,'相機|cameras'],[8,6,'獎盃|trophies'],[9,10,'模型|models'],[7,11,'籃球|balls'],[11,9,'論文|papers']].map(([a,b,c],i)=>({a,b,c:tr(c),grade:tr('大一 大二 大三 大四 研究生|Freshman Sophomore Junior Senior Graduate').split(' ')[i%5],level:['official','thematic','pending'][i%3]})),
-dayCycle:[[0,'9-2'],[360,'7-1 11-0'],[480,'0-0 1-0 2-0'],[660,'4-0 5-2'],[840,'8-0 10-1 3-0'],[1080,'6-0 7-3'],[1260,'9-1 11-1']],
-keys:`0 1e2c58 3f4f80 b4c2ff 1.15 94a2d8 64566a 1.85 1 5a88b2
+<!doctype html>
+<html lang="zh-Hant">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Aquarius · AI 學程政策島</title
+  ><meta property="og:image" content="/preview.png" /><link
+    rel="icon"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%23db6a41'/%3E%3Cpath stroke='white' stroke-width='5' fill='none' d='M11 29l11-8 10 8 10-8 10 8M11 43l11-8 10 8 10-8 10 8'/%3E%3C/svg%3E"
+  />
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: radial-gradient(#fffdf9, #edddcf);
+      overflow: hidden;
+      color: #282825;
+      font:
+        15px "Noto Sans TC",
+        "PingFang TC",
+        "Microsoft JhengHei",
+        sans-serif;
+    }
+    button,
+    input,
+    select,
+    summary {
+      font: inherit;
+      color: inherit;
+      cursor: pointer;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      min-height: 44px;
+      padding: 8px;
+      font-weight: 650;
+    }
+    button:hover,
+    summary:hover {
+      background: #fcea8b;
+    }
+    button:active,
+    .on {
+      background: #252827 !important;
+      color: white !important;
+    }
+    :focus-visible {
+      outline: 3px solid #db6a41;
+    }
+    #load {
+      position: fixed;
+      inset: 0;
+      background: #fff8ef;
+      display: grid;
+      place-content: center;
+      font-size: 24px;
+      z-index: 99;
+    }
+    .tag {
+      min-height: 27px;
+      font-size: 13px;
+      padding: 4px 11px;
+      border-radius: 99px;
+      background: #fffaf0;
+      box-shadow: 0 2px 8px #4a2a1426;
+      white-space: nowrap;
+    }
+    .tag b,
+    em {
+      color: #cb542c;
+      font: 700 11px monospace;
+    }
+  </style>
+  <div id="load"><strong>AQUARIUS</strong>正在組合政策城市…</div>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+  <script type="module">
+    const en = new URLSearchParams(location.search).get("lang") === "en",
+      tr = (s) => s.split("|")[+en] || s.split("|")[0];
+    const DATA = {
+      city: "示範市|Demo City",
+      islands: [
+        [
+          0,
+          -2,
+          "數學|Math",
+          "線性代數|Linear algebra",
+          "向量拼圖|Vectors",
+          "機率實驗|Probability",
+          "微積分|Calculus",
+          "clock book garden lab",
+        ],
+        [
+          1,
+          -2,
+          "程式|Code",
+          "程式設計|Programming",
+          "演算法|Algorithms",
+          "除錯工作坊|Debugging",
+          "開源共筆|Open source",
+          "robot screen lab book",
+        ],
+        [
+          2,
+          -2,
+          "資料|Data",
+          "資料科學|Data science",
+          "統計圖表|Statistics",
+          "資料清理|Cleaning",
+          "開放資料|Open data",
+          "hall screen garden globe",
+        ],
+        [
+          -1,
+          -1,
+          "視覺|Vision",
+          "電腦視覺|Vision",
+          "物件辨識|Detection",
+          "影像分割|Segmentation",
+          "攝影社|Photo club",
+          "camera robot screen house",
+        ],
+        [
+          0,
+          -1,
+          "語言|NLP",
+          "自然語言處理|NLP",
+          "語音辨識|Speech",
+          "翻譯實作|Translation",
+          "語料標註|Annotation",
+          "book lab house screen",
+        ],
+        [
+          1,
+          -1,
+          "機器人|Robotics",
+          "自主機器人|Autonomy",
+          "感測器|Sensors",
+          "循跡車|Line tracking",
+          "控制理論|Control",
+          "robot lab bus book",
+        ],
+        [
+          2,
+          -1,
+          "競賽|Awards",
+          "創意金獎|Innovation prize",
+          "黑客松|Hackathon",
+          "海報獎|Poster prize",
+          "頒獎典禮|Ceremony",
+          "cup screen book stage",
+        ],
+        [
+          -2,
+          0,
+          "休閒|Play",
+          "社團小屋|Clubs",
+          "籃球社|Basketball",
+          "屋頂菜園|Gardening",
+          "音樂祭|Music fest",
+          "house court garden stage",
+        ],
+        [
+          -1,
+          0,
+          "專題|Projects",
+          "畢業專題|Capstone",
+          "原型設計|Prototype",
+          "使用者測試|User testing",
+          "成果展|Expo",
+          "hall robot lab stage",
+        ],
+        [
+          0,
+          0,
+          "研究|Research",
+          "深度學習|Deep learning",
+          "論文導讀|Journal club",
+          "模型訓練|Training",
+          "研究論壇|Symposium",
+          "globe book screen stage",
+        ],
+        [
+          1,
+          0,
+          "應用|Applied",
+          "智慧交通|Mobility",
+          "精準農業|Smart farming",
+          "醫療影像|Health AI",
+          "環境監測|Climate",
+          "bus garden clinic globe",
+        ],
+        [
+          -1,
+          1,
+          "共學|Hub",
+          "學習中心|Learning hub",
+          "讀書會|Study group",
+          "學伴時間|Peer tutoring",
+          "職涯講座|Careers",
+          "hall book clock stage",
+        ],
+      ].map(([q, r, title, ...a], i) => ({
+        q,
+        r,
+        i,
+        title: tr(title),
+        items: a
+          .pop()
+          .split(" ")
+          .map((model, j) => ({
+            id: i + "-" + j,
+            name: tr(a[j]),
+            model,
+            year: [1, 2, 2, 4][j],
+            desc:
+              tr(
+                [
+                  "從生活案例探索|Explore real-life examples of ",
+                  "與跨年級夥伴一起練習|Join a team for ",
+                  "在小組中實作|Try a hands-on session in ",
+                  "向同學分享|Share your work in ",
+                ][j],
+              ) + tr(a[j]),
+            facts: [
+              2 + j + tr(" 人一組| per team"),
+              1 + (i % 4) + tr(" 次活動| sessions"),
+            ],
+          })),
+      })),
+      teachers: [
+        [0, "林沐|Lin", "向量幾何|vector geometry"],
+        [3, "葉晴|Yeh", "影像分割|image segmentation"],
+        [5, "周禾|Chou", "機器人控制|robot control"],
+        [9, "江澄|Chiang", "深度學習|deep learning"],
+      ],
+      flows: [
+        [0, 1, "課本|books"],
+        [1, 5, "晶片|chips"],
+        [2, 4, "語料|texts"],
+        [3, 8, "相機|cameras"],
+        [8, 6, "獎盃|trophies"],
+        [9, 10, "模型|models"],
+        [7, 11, "籃球|balls"],
+        [11, 9, "論文|papers"],
+      ].map(([a, b, c], i) => ({
+        a,
+        b,
+        c: tr(c),
+        grade: tr(
+          "大一 大二 大三 大四 研究生|Freshman Sophomore Junior Senior Graduate",
+        ).split(" ")[i % 5],
+        level: ["official", "thematic", "pending"][i % 3],
+      })),
+      dayCycle: [
+        [0, "9-2"],
+        [360, "7-1 11-0"],
+        [480, "0-0 1-0 2-0"],
+        [660, "4-0 5-2"],
+        [840, "8-0 10-1 3-0"],
+        [1080, "6-0 7-3"],
+        [1260, "9-1 11-1"],
+      ],
+      keys: `0 1e2c58 3f4f80 b4c2ff 1.15 94a2d8 64566a 1.85 1 5a88b2
 300 26365f 4c5688 b8c4ff 1 96a4da 66586c 1.85 1 5c8ab4
 360 7f8fc4 f6c3a6 ffb48a 1.3 f3c6b5 6b5a5a 1.1 .55 8fb7c4
 450 a9d1ea fbe6d3 ffe2c4 2.4 eaf2f6 8a7a68 1.25 0 9fcfd6
@@ -33,194 +278,1694 @@ keys:`0 1e2c58 3f4f80 b4c2ff 1.15 94a2d8 64566a 1.85 1 5a88b2
 1065 8b8fc4 f7b98f ff9f6a 1.8 f6d2bc 7d6660 1.2 .3 93a9bd
 1140 5a5e9e d99aa6 ff9a7a 1.3 c0b2e0 655868 1.35 .75 6a7cab
 1260 22325f 445488 c0ccff 1.2 98a8dc 685a6e 1.9 1 5a88b2
-1440 1e2c58 3f4f80 b4c2ff 1.15 94a2d8 64566a 1.85 1 5a88b2`.split('\n').map(x=>x.split(' '))}
-try{
-const [T,{OrbitControls},{CSS2DRenderer,CSS2DObject},{RoundedBoxGeometry},{SimplexNoise},U]=await Promise.all(['three','controls/OrbitControls','renderers/CSS2DRenderer','geometries/RoundedBoxGeometry','math/SimplexNoise','utils/BufferGeometryUtils'].map(x=>import(x==='three'?x:'three/addons/'+x+'.js')))
-let seed=888,random=()=>{let t=seed+=0x6D2B79F5;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return ((t^t>>>14)>>>0)/4294967296}
-const V=(...a)=>new T.Vector3(...a),C=x=>new T.Color(x),P=Math.PI,{sin,cos}=Math,I=DATA.islands,F=DATA.flows,S=new T.Scene,R=new T.WebGLRenderer({antialias:true,alpha:true}),L=new CSS2DRenderer,K=new T.PerspectiveCamera(32,1,.3,320),O=new OrbitControls(K,R.domElement),mobile=()=>innerWidth<=800,$=id=>document.getElementById(id),center=V(0,.65,-2),motion=matchMedia('(prefers-reduced-motion: reduce)')
-let dirty=true,time=0,min=600,paused=false,chosen,flight,update=[],pick=()=>{},tags=[],hits=[]
-document.body.append(R.domElement,L.domElement);L.domElement.style.cssText='position:fixed;inset:0;pointer-events:none'
-Object.assign(R.shadowMap,{enabled:true,type:T.PCFSoftShadowMap});R.outputColorSpace=T.SRGBColorSpace;R.toneMapping=T.ACESFilmicToneMapping
-Object.assign(O,{enableDamping:true,dampingFactor:.07,minPolarAngle:25*P/180,maxPolarAngle:70*P/180,minDistance:3,maxDistance:70})
-O.touches.ONE=T.TOUCH.PAN;O.touches.TWO=T.TOUCH.DOLLY_ROTATE
-function home(){return V(.24,.33,.87).normalize().multiplyScalar(K.aspect>1.35?28.5:K.aspect>1?38:56)}
-function resize(){K.aspect=innerWidth/innerHeight;K.updateProjectionMatrix();O.enablePan=mobile()||navigator.maxTouchPoints>0;R.setPixelRatio(Math.min(devicePixelRatio,mobile()?1.4:1.75));for(let r of [R,L])r.setSize(innerWidth,innerHeight);dirty=true}
-resize();new ResizeObserver(resize).observe(document.documentElement);O.target.copy(center);K.position.copy(center).add(home());O.addEventListener('change',()=>dirty=true)
-function mesh(g,m){let o=new T.Mesh(g,m);S.add(o);return o}
-const std=(color,opt)=>new T.MeshStandardMaterial({color,roughness:.92,...opt}),sun=new T.DirectionalLight(0xfff1de,2.8),hemi=new T.HemisphereLight(0xeef6fa,0x8f8270,1.3),fill=new T.DirectionalLight(0xbfd6ff,.35)
-fill.position.set(-5,4,-5);S.add(sun,hemi,fill,sun.target);sun.target.position.copy(center);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-20,right:20,top:22,bottom:-22,near:1,far:90});sun.shadow.camera.updateProjectionMatrix();Object.assign(sun.shadow,{bias:-.0006,normalBias:.045,radius:3})
-S.fog=new T.Fog(0xf4eee3,42,150)
-let uniforms=T.UniformsUtils.clone(T.UniformsLib.fog)
-for(let n of ['uTop','uHorizon','uSun','water','uSunDir','uNight','time'])uniforms[n]={value:0}
-function shader(sky){return new T.ShaderMaterial({uniforms,fog:!sky,side:sky?T.BackSide:T.DoubleSide,depthWrite:!sky,vertexShader:`varying vec3 p;
+1440 1e2c58 3f4f80 b4c2ff 1.15 94a2d8 64566a 1.85 1 5a88b2`
+        .split("\n")
+        .map((x) => x.split(" ")),
+    };
+    try {
+      const [
+        T,
+        { OrbitControls },
+        { CSS2DRenderer, CSS2DObject },
+        { RoundedBoxGeometry },
+        { SimplexNoise },
+        U,
+      ] = await Promise.all(
+        [
+          "three",
+          "controls/OrbitControls",
+          "renderers/CSS2DRenderer",
+          "geometries/RoundedBoxGeometry",
+          "math/SimplexNoise",
+          "utils/BufferGeometryUtils",
+        ].map((x) => import(x === "three" ? x : "three/addons/" + x + ".js")),
+      );
+      let seed = 888,
+        random = () => {
+          let t = (seed += 0x6d2b79f5);
+          t = Math.imul(t ^ (t >>> 15), t | 1);
+          t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      const V = (...a) => new T.Vector3(...a),
+        C = (x) => new T.Color(x),
+        P = Math.PI,
+        { sin, cos } = Math,
+        I = DATA.islands,
+        F = DATA.flows,
+        S = new T.Scene(),
+        R = new T.WebGLRenderer({ antialias: true, alpha: true }),
+        L = new CSS2DRenderer(),
+        K = new T.PerspectiveCamera(32, 1, 0.3, 320),
+        O = new OrbitControls(K, R.domElement),
+        mobile = () => innerWidth <= 800,
+        $ = (id) => document.getElementById(id),
+        center = V(0, 0.65, -2),
+        motion = matchMedia("(prefers-reduced-motion: reduce)");
+      let dirty = true,
+        time = 0,
+        min = 600,
+        paused = false,
+        chosen,
+        flight,
+        update = [],
+        pick = () => {},
+        tags = [],
+        hits = [];
+      document.body.append(R.domElement, L.domElement);
+      L.domElement.style.cssText = "position:fixed;inset:0;pointer-events:none";
+      Object.assign(R.shadowMap, { enabled: true, type: T.PCFSoftShadowMap });
+      R.outputColorSpace = T.SRGBColorSpace;
+      R.toneMapping = T.ACESFilmicToneMapping;
+      Object.assign(O, {
+        enableDamping: true,
+        dampingFactor: 0.07,
+        minPolarAngle: (25 * P) / 180,
+        maxPolarAngle: (70 * P) / 180,
+        minDistance: 3,
+        maxDistance: 70,
+      });
+      O.touches.ONE = T.TOUCH.PAN;
+      O.touches.TWO = T.TOUCH.DOLLY_ROTATE;
+      function home() {
+        return V(0.24, 0.33, 0.87)
+          .normalize()
+          .multiplyScalar(K.aspect > 1.35 ? 28.5 : K.aspect > 1 ? 38 : 56);
+      }
+      function resize() {
+        K.aspect = innerWidth / innerHeight;
+        K.updateProjectionMatrix();
+        O.enablePan = mobile() || navigator.maxTouchPoints > 0;
+        R.setPixelRatio(Math.min(devicePixelRatio, mobile() ? 1.4 : 1.75));
+        for (let r of [R, L]) r.setSize(innerWidth, innerHeight);
+        dirty = true;
+      }
+      resize();
+      new ResizeObserver(resize).observe(document.documentElement);
+      O.target.copy(center);
+      K.position.copy(center).add(home());
+      O.addEventListener("change", () => (dirty = true));
+      function mesh(g, m) {
+        let o = new T.Mesh(g, m);
+        S.add(o);
+        return o;
+      }
+      const std = (color, opt) =>
+          new T.MeshStandardMaterial({ color, roughness: 0.92, ...opt }),
+        sun = new T.DirectionalLight(0xfff1de, 2.8),
+        hemi = new T.HemisphereLight(0xeef6fa, 0x8f8270, 1.3),
+        fill = new T.DirectionalLight(0xbfd6ff, 0.35);
+      fill.position.set(-5, 4, -5);
+      S.add(sun, hemi, fill, sun.target);
+      sun.target.position.copy(center);
+      sun.castShadow = true;
+      sun.shadow.mapSize.set(2048, 2048);
+      Object.assign(sun.shadow.camera, {
+        left: -20,
+        right: 20,
+        top: 22,
+        bottom: -22,
+        near: 1,
+        far: 90,
+      });
+      sun.shadow.camera.updateProjectionMatrix();
+      Object.assign(sun.shadow, {
+        bias: -0.0006,
+        normalBias: 0.045,
+        radius: 3,
+      });
+      S.fog = new T.Fog(0xf4eee3, 42, 150);
+      let uniforms = T.UniformsUtils.clone(T.UniformsLib.fog);
+      for (let n of [
+        "uTop",
+        "uHorizon",
+        "uSun",
+        "water",
+        "uSunDir",
+        "uNight",
+        "time",
+      ])
+        uniforms[n] = { value: 0 };
+      function shader(sky) {
+        return new T.ShaderMaterial({
+          uniforms,
+          fog: !sky,
+          side: sky ? T.BackSide : T.DoubleSide,
+          depthWrite: !sky,
+          vertexShader: `varying vec3 p;
 #include <fog_pars_vertex>
 void main(){p=(modelMatrix*vec4(position,1.)).xyz;vec4 mvPosition=viewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mvPosition;
 #include <fog_vertex>
-}`,fragmentShader:`varying vec3 p;uniform vec3 uTop,uHorizon,uSun,uSunDir,water;uniform float uNight,time;
+}`,
+          fragmentShader: `varying vec3 p;uniform vec3 uTop,uHorizon,uSun,uSunDir,water;uniform float uNight,time;
 #include <fog_pars_fragment>
 void main(){vec3 d=normalize(p-cameraPosition);float h=fract(sin(dot(floor(d*180.),vec3(13.,73.,43.)))*43758.54);
 float a=sin(p.x*3.+time+p.z)*sin(p.z*5.-time*.6+p.x);
-vec3 c=${sky?'mix(uHorizon,uTop,smoothstep(-.02,.55,d.y))+uSun*.35*pow(max(dot(d,uSunDir),0.),18.)+uNight*step(.9965,h)':'water*mix(vec3(1.),vec3(.41,.63,.71),smoothstep(6.,36.,length(p.xz)))+a*.029+.19*smoothstep(.975,1.,a)'};
+vec3 c=${sky ? "mix(uHorizon,uTop,smoothstep(-.02,.55,d.y))+uSun*.35*pow(max(dot(d,uSunDir),0.),18.)+uNight*step(.9965,h)" : "water*mix(vec3(1.),vec3(.41,.63,.71),smoothstep(6.,36.,length(p.xz)))+a*.029+.19*smoothstep(.975,1.,a)"};
 gl_FragColor=vec4(c,1.);
 #include <colorspace_fragment>
 #include <fog_fragment>
-}`})}
-const sky=mesh(new T.SphereGeometry(170),shader(true)),sea=shader(false);mesh(new T.CircleGeometry(160,64).rotateX(-P/2),sea).position.y=-.18
-const glow=std('white',{emissive:0xffc777})
-function light(){
-let k=DATA.keys,j=k.findIndex(x=>+x[0]>min),a=k[j-1],b=k[j],f=(min-a[0])/(b[0]-a[0]),col=i=>C('#'+a[i]).lerp(C('#'+b[i]),f),num=i=>+a[i]+(b[i]-a[i])*f,t=T.MathUtils.clamp((Math.floor(min/10)*10-360)/720,0,1),az=P*(.15+.7*t),el=.35+sin(t*P)*.75,d=V(cos(az)*cos(el),sin(el),.55*cos(el)+.35).normalize()
-sun.position.copy(center).addScaledVector(d,40);sun.color.copy(col(3));sun.intensity=num(4);hemi.color.copy(col(5));hemi.groundColor.copy(col(6));hemi.intensity=num(7);glow.emissiveIntensity=num(8)*3.2;S.fog.color.copy(col(2))
-Object.entries({uTop:col(1),uHorizon:col(2),uSun:col(3),uSunDir:d,uNight:num(8),water:col(9),time}).forEach(([n,v])=>uniforms[n].value=v)}
-function label(str,p,obj,cls=''){let e=document.createElement('button');e.className='tag '+cls;e.innerHTML=str;e.style.pointerEvents='auto';e.onclick=()=>pick(obj);let o=new CSS2DObject(e);o.position.copy(p);S.add(o);tags.push({o,e,obj});return o}
-function batch(arr,m){let g=U.mergeGeometries(arr);let o=mesh(g,m);o.receiveShadow=true;return o}
-let paths=[],bands=[],foam=[],shallows=[],walls=[],wood=[],graph=new Map
-function link(a,b){for(let x of [a,b])if(!graph.has(x))graph.set(x,[]);graph.get(a).push(b);graph.get(b).push(a)}
-function ring(a,b,p,h){return new T.RingGeometry(a,b,6,1,P/6).rotateX(-P/2).translate(p.x,h,p.z)}
-function texture(draw,n=256){let c=document.createElement('canvas');c.width=c.height=n;draw(c.getContext('2d'));let t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;return t}
-let maps=[0,1,2].map(i=>texture(c=>{c.fillStyle='#fff';c.fillRect(0,0,256,256);c.fillStyle='#ede5da';for(let y=0;y<256;y+=16)for(let x=0;x<256;x+=32){if(i===1)c.fillRect(x,y,3,3);else{c.fillRect(x,y,32,1);if(!i)c.fillRect(x+y%32,y,1,16)}}}))
-for(let s of I){
-let {q,r,i}=s,p=s.p=V(Math.sqrt(3)*2.28*(q+r/2),.65,3.42*r),g=new T.CircleGeometry(1.97,6).rotateZ(P/6).rotateX(-P/2),u=g.attributes.uv
-for(let j=0;j<u.count;j++)u.setXY(j,(g.attributes.position.getX(j)+p.x)/2.2,(g.attributes.position.getZ(j)+p.z)/2.2)
-let o=mesh(g,std(['#eee0bd','#dfedbd','#f6ddbc'][i%3],{map:maps[i%3]}));o.position.copy(p);o.receiveShadow=true;o.userData.obj=s;hits.push(o)
-walls.push(new T.CylinderGeometry(2,1.96,.84,6).translate(p.x,.17,p.z));bands.push(new T.CylinderGeometry(2.02,2,.16,6).translate(p.x,.56,p.z));paths.push(ring(1.66,1.94,p,.655),ring(1.97,2.02,p,.65));foam.push(ring(2.12,2.18,p,-.16));shallows.push(ring(2,2.72,p,-.17))
-s.nodes=Array.from({length:12},(_,j)=>p.clone().add(V(cos(j*P/6),0,sin(j*P/6)).multiplyScalar(j%2?1.8:1.8*cos(P/6))).add(V(0,.025,0)))
-s.nodes.forEach((x,j)=>link(x,s.nodes[(j+1)%12]))
-for(let b of I.slice(0,i))if(p.distanceTo(b.p)<4){let j=(Math.round(Math.atan2(b.p.z-p.z,b.p.x-p.x)*6/P)+12)%12,x=s.nodes[j],y=b.nodes[(j+6)%12];link(x,y);for(let l=0;l<9;l++){let t=(l+.5)/9,v=x.clone().lerp(y,t);wood.push(new T.BoxGeometry(.09,.06,.38).rotateY(-j*P/6).translate(v.x,.65+.085*sin(t*P),v.z))}}
-s.tag=label('<b>'+String(i+1).padStart(2,'0')+'</b> '+s.title,p.clone().add(V(0,-.12,1.95)),s)
-}
-batch(walls,sea);batch(paths,std('#e4d6c3'));batch(bands,std('#dc835c'));batch(wood,std('#b48560'));for(let [a,c,opacity] of [[foam,'white',.55],[shallows,'#c3fafa',.24]])batch(a,new T.MeshBasicMaterial({color:c,transparent:true,opacity,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1}))
-let geos={b:new T.BoxGeometry,r:new RoundedBoxGeometry(1,1,1,2,.12),c:new T.CylinderGeometry(.5,.5,1,14),k:new T.ConeGeometry(.5,1,12),h:new T.ConeGeometry(.71,1,4).rotateY(P/4),s:new T.SphereGeometry(.5,14,10),d:new T.SphereGeometry(.5,16,8,0,2*P,0,P/2),t:new T.TorusGeometry(.42,.065,7,22),i:new T.IcosahedronGeometry(.5,1),g:new T.BoxGeometry,l:new T.SphereGeometry(.5,8,6)},parts={},base,owner,scale,small=false
-const coral='#db6a41',cream='#fff5db',ink='#293642',gold='#ffbf39',teal='#39888e',pink='#f2a9b9',brown='#ad7151',green='#87b86b',palette=[coral,teal,'#687ac0',gold,pink]
-function start(p,obj,size=1){base=p;owner=obj;scale=size}
-function add(kind,color,x,y,z,w,h=w,d=w,rz=0,ry=0){
-let m=new T.Matrix4().makeRotationFromEuler(new T.Euler(0,ry,rz)).scale(V(w,h,d).multiplyScalar(scale*(1+(random()-.5)*.0144))).setPosition(base.clone().addScaledVector(V(x,y,z),scale))
-;(parts[(small?'_':'')+kind]??=[]).push({kind,m,color,obj:owner})}
-function model(type,a){
-let B=(...args)=>add('r',...args),ball=(...args)=>add('s',...args)
-B(cream,0,.04,0,1,.09,.86)
-switch(type){
-case 'camera':B(ink,0,.42,0,.95,.68,.55);B(a,0,.79,0,.45,.16,.35);ball(teal,0,.43,.29,.52,.52,.21);add('t',cream,0,.43,.39,.55);break
-case 'robot':B(a,0,.38,0,.58,.6,.46);B(cream,0,.91,0,.95,.64,.67);B(ink,0,.92,.33,.77,.39,.1);for(let x of [-1,1]){ball('#72fafa',x*.16,.94,.39,.1);B(a,x*.41,.41,0,.17,.42,.27,x*.33)}add('c',ink,0,1.3,0,.04,.2);ball(coral,0,1.43,0,.16);break
-case 'cup':B(ink,0,.2,0,.58,.26,.5);add('c',gold,0,.5,0,.17,.5);ball(gold,0,.84,0,.72,.66,.68);add('c',gold,0,1,0,.75,.25);for(let x of [-.37,.37])add('t',gold,x,.89,0,.49);break
-case 'globe':ball('#55a9cd',0,.73,0,.92);for(let i=0;i<7;i++)ball(green,.36*cos(i),.73+.31*sin(i),.24,.29,.23,.23);add('t',gold,0,.73,0,1.31);add('c',brown,0,.17,0,.53,.22);break
-case 'clock':ball(a,0,.62,0,1,1,.45);ball(cream,0,.62,.1,.86,.86,.38);B(ink,0,.75,.3,.045,.31,.04);B(ink,.1,.58,.3,.25,.05,.04,-.4);break
-case 'book':for(let j=0;j<3;j++){let y=.12+j*.26;for(let t of [0,.21])B(palette[j],(j-1)*.06,y+t,0,.92,.06,.69);B(cream,(j-1)*.06,y+.1,0,.86,.18,.64)}break
-case 'bus':B(gold,0,.43,0,.99,.55,.55);B(cream,0,.73,0,1,.1,.56);for(let x of [-.32,0,.32])B(ink,x,.53,.28,.24,.23,.04);for(let x of [-.3,.3])ball(ink,x,.2,.23,.26);break
-case 'court':B(teal,0,.1,0,.99,.06,.75);add('c',ink,.35,.36,0,.04,.54);B(cream,.35,.61,0,.32,.23,.06);ball(coral,-.16,.25,.12,.23);break
-case 'garden':for(let i=-1;i<2;i++){B(brown,i*.29,.13,0,.26,.15,.76);for(let z of [-.23,0,.23]){ball(green,i*.29,.25,z,.23);ball(i?pink:gold,i*.29,.36,z,.13)}}break
-case 'lab':case 'screen':case 'stage':B(brown,0,.15,0,.97,.16,.8);B(ink,0,.63,-.24,.92,.68,.12);for(let j=0;j<3;j++)B(j?a:cream,-.12,.8-j*.15,-.17,.59-j*.1,.05,.02);for(let x of [-.25,.25]){B(a,x,.35,.2,.23,.3,.22);ball('#f8c59e',x,.59,.2,.25)}break
-default:B('#f4ebdd',0,.43,0,.9,.76,.74);B('#a34e34',0,.82,0,1,.09,.85);add('h',type==='clinic'?teal:coral,0,1,0,1.07,.36,.95);B(brown,0,.29,.39,.21,.46,.06)
-for(let x of [-.29,.29])for(let z of [-.38,.38])add('g','#86a8a6',x,.51,z,.19,.24,.035)
-if(type==='hall'){B(cream,0,1.09,0,.4,.53,.41);add('h',teal,0,1.45,0,.49,.28,.5);ball(gold,0,1.62,0,.12);ball(ink,0,1.16,.22,.26,.26,.05);ball(cream,0,1.16,.24,.21,.21,.03)}
-if(type==='clinic')for(let w of [.1,.32])B(coral,0,.62,.42,w,.032/w,.03)
-}}
-function tree(n){add('c',brown,0,.32,0,.1,.62);if(n%3===0)for(let j=0;j<3;j++)add('k',['#498271','#72a563',green][j],0,.54+j*.21,0,.66-j*.12,.58);else for(let j=0;j<4;j++)add('s',n%3===1?[pink,'#ffced2'][j%2]:[green,'#a4ce76'][j%2],cos(j*2)*.14,.64+j*.082,sin(j*2)*.13,.49,.55,.49)}
-for(let s of I){
-s.items.forEach((o,j)=>{o.s=s;o.p=s.p.clone().add([V(0,0,-.58),V(-.78,0,.25),V(0,0,.76),V(.8,0,.18)][j]);start(o.p,o,j?.62:1.15);model(o.model,palette[s.i%5])})
-for(let j=0;j<6;j++){let a=j*P/3+P/6;start(s.nodes[j*2+1],s);add('c',ink,0,.19,0,.032,.4);add('l',cream,0,.41,0,.115)
-if(j!==1){start(s.p.clone().add(V(cos(a-.18)*1.47,0,sin(a-.18)*1.47)),s,.62+random()*.48);tree(s.i)}
-small=true;start(s.p.clone().add(V(cos(a+.21)*1.48,0,sin(a+.21)*1.48)),s);add('s',green,0,.11,0,.29,.23,.29);add('s',gold,0,.21,0,.08);small=false}}
-for(let [x,z] of [[-10,-7],[10,2],[-6,6],[6,6],[12,-10]]){
-start(V(x,-.18,z));add('s','#e9ce92',0,0,0,2,.58,1.6);add('s',green,0,.12,0,1.72,.5,1.38);if(x===10){for(let i=0;i<5;i++)add('c',i%2?coral:cream,0,.45+i*.29,0,.61-i*.05,.31);add('k',coral,0,1.98,0,.77,.48)}else tree(Math.abs(x))}
-for(let [x,z] of [[4,4],[-8,3],[9,-7],[-10,-3]]){start(V(x,-.14,z));add('r',coral,0,.04,0,.83,.18,.34);add('c',brown,0,.49,0,.036,.95);add('k',cream,0,.59,0,.61,.74,.09)}
-let solid=std('white',{roughness:.78}),batches=[]
-for(let [k,list] of Object.entries(parts)){let kind=list[0].kind,m=new T.InstancedMesh(geos[kind],'gl'.includes(kind)?glow:solid,list.length);list.forEach(({m:a,color},i)=>{m.setMatrixAt(i,a);m.setColorAt(i,C(color))});m.userData.list=list;m.castShadow=m.receiveShadow=true;S.add(m);hits.push(m);batches.push([k,m,list])}
-let noise=new SimplexNoise({random}),land=new T.PlaneGeometry(170,170,160,160).rotateX(-P/2),pos=land.attributes.position,colors=[]
-function height(x,z){let r=Math.hypot(x,z);return Math.floor((-1.7+T.MathUtils.smoothstep(r,16,44)*(10+noise.noise(x/10,z/10)*6+noise.noise(x/4,z/4)*1.7)*(z>0?.35:1))*3)/3}
-for(let i=0;i<pos.count;i++){let h=height(pos.getX(i),pos.getZ(i));pos.setY(i,h);colors.push(...C(h<0?'#8fb3ad':h<.5?'#d9c9a3':h<3?'#aec493':h<6?'#a3b986':h<10?'#6f8a62':'#b2a38d').toArray())}
-land.setAttribute('color',new T.Float32BufferAttribute(colors,3));mesh(land,std('white',{flatShading:true,vertexColors:true}))
-for(let g of [geos.k,geos.i]){let m=new T.InstancedMesh(g,std('white',{flatShading:true}),mobile()?600:2100);for(let i=0;i<m.count;i++){let a=random()*2*P,r=16+random()*36,x=r*cos(a),z=r*sin(a),h=height(x,z),w=.5+random();m.setMatrixAt(i,new T.Matrix4().makeScale(w,w*1.7,w).setPosition(x,h>0?h+w*.42:-4,z));m.setColorAt(i,C(['#638f75','#87ab6b','#50857b'][i%3]))}S.add(m)}
-let clouds=[]
-for(let j=0;j<12;j++)for(let k=-2;k<=2;k++)clouds.push(new T.SphereGeometry(2.6-Math.abs(k)*.6,10,8).translate(j*9-54+k*1.6,11+j%4*2,-29-j%3*9))
-let cloud=batch(clouds,std('white'));update.push(()=>{cloud.position.x=time*.22%108;for(let [k,m] of batches)if(k.startsWith('_'))m.visible=O.getDistance()<26})
-const div=(id,html)=>{let d=document.createElement('div');d.id=id;d.innerHTML=html;document.body.append(d);return d}
-div('style',`<style>
+}`,
+        });
+      }
+      const sky = mesh(new T.SphereGeometry(170), shader(true)),
+        sea = shader(false);
+      mesh(new T.CircleGeometry(160, 64).rotateX(-P / 2), sea).position.y =
+        -0.18;
+      const glow = std("white", { emissive: 0xffc777 });
+      function light() {
+        let k = DATA.keys,
+          j = k.findIndex((x) => +x[0] > min),
+          a = k[j - 1],
+          b = k[j],
+          f = (min - a[0]) / (b[0] - a[0]),
+          col = (i) => C("#" + a[i]).lerp(C("#" + b[i]), f),
+          num = (i) => +a[i] + (b[i] - a[i]) * f,
+          t = T.MathUtils.clamp((Math.floor(min / 10) * 10 - 360) / 720, 0, 1),
+          az = P * (0.15 + 0.7 * t),
+          el = 0.35 + sin(t * P) * 0.75,
+          d = V(cos(az) * cos(el), sin(el), 0.55 * cos(el) + 0.35).normalize();
+        sun.position.copy(center).addScaledVector(d, 40);
+        sun.color.copy(col(3));
+        sun.intensity = num(4);
+        hemi.color.copy(col(5));
+        hemi.groundColor.copy(col(6));
+        hemi.intensity = num(7);
+        glow.emissiveIntensity = num(8) * 3.2;
+        S.fog.color.copy(col(2));
+        Object.entries({
+          uTop: col(1),
+          uHorizon: col(2),
+          uSun: col(3),
+          uSunDir: d,
+          uNight: num(8),
+          water: col(9),
+          time,
+        }).forEach(([n, v]) => (uniforms[n].value = v));
+      }
+      function label(str, p, obj, cls = "") {
+        let e = document.createElement("button");
+        e.className = "tag " + cls;
+        e.innerHTML = str;
+        e.style.pointerEvents = "auto";
+        e.onclick = () => pick(obj);
+        let o = new CSS2DObject(e);
+        o.position.copy(p);
+        S.add(o);
+        tags.push({ o, e, obj });
+        return o;
+      }
+      function batch(arr, m) {
+        let g = U.mergeGeometries(arr);
+        let o = mesh(g, m);
+        o.receiveShadow = true;
+        return o;
+      }
+      let paths = [],
+        bands = [],
+        foam = [],
+        shallows = [],
+        walls = [],
+        wood = [],
+        graph = new Map();
+      function link(a, b) {
+        for (let x of [a, b]) if (!graph.has(x)) graph.set(x, []);
+        graph.get(a).push(b);
+        graph.get(b).push(a);
+      }
+      function ring(a, b, p, h) {
+        return new T.RingGeometry(a, b, 6, 1, P / 6)
+          .rotateX(-P / 2)
+          .translate(p.x, h, p.z);
+      }
+      function texture(draw, n = 256) {
+        let c = document.createElement("canvas");
+        c.width = c.height = n;
+        draw(c.getContext("2d"));
+        let t = new T.CanvasTexture(c);
+        t.colorSpace = T.SRGBColorSpace;
+        t.wrapS = t.wrapT = T.RepeatWrapping;
+        return t;
+      }
+      let maps = [0, 1, 2].map((i) =>
+        texture((c) => {
+          c.fillStyle = "#fff";
+          c.fillRect(0, 0, 256, 256);
+          c.fillStyle = "#ede5da";
+          for (let y = 0; y < 256; y += 16)
+            for (let x = 0; x < 256; x += 32) {
+              if (i === 1) c.fillRect(x, y, 3, 3);
+              else {
+                c.fillRect(x, y, 32, 1);
+                if (!i) c.fillRect(x + (y % 32), y, 1, 16);
+              }
+            }
+        }),
+      );
+      for (let s of I) {
+        let { q, r, i } = s,
+          p = (s.p = V(Math.sqrt(3) * 2.28 * (q + r / 2), 0.65, 3.42 * r)),
+          g = new T.CircleGeometry(1.97, 6).rotateZ(P / 6).rotateX(-P / 2),
+          u = g.attributes.uv;
+        for (let j = 0; j < u.count; j++)
+          u.setXY(
+            j,
+            (g.attributes.position.getX(j) + p.x) / 2.2,
+            (g.attributes.position.getZ(j) + p.z) / 2.2,
+          );
+        let o = mesh(
+          g,
+          std(["#eee0bd", "#dfedbd", "#f6ddbc"][i % 3], { map: maps[i % 3] }),
+        );
+        o.position.copy(p);
+        o.receiveShadow = true;
+        o.userData.obj = s;
+        hits.push(o);
+        walls.push(
+          new T.CylinderGeometry(2, 1.96, 0.84, 6).translate(p.x, 0.17, p.z),
+        );
+        bands.push(
+          new T.CylinderGeometry(2.02, 2, 0.16, 6).translate(p.x, 0.56, p.z),
+        );
+        paths.push(ring(1.66, 1.94, p, 0.655), ring(1.97, 2.02, p, 0.65));
+        foam.push(ring(2.12, 2.18, p, -0.16));
+        shallows.push(ring(2, 2.72, p, -0.17));
+        s.nodes = Array.from({ length: 12 }, (_, j) =>
+          p
+            .clone()
+            .add(
+              V(cos((j * P) / 6), 0, sin((j * P) / 6)).multiplyScalar(
+                j % 2 ? 1.8 : 1.8 * cos(P / 6),
+              ),
+            )
+            .add(V(0, 0.025, 0)),
+        );
+        s.nodes.forEach((x, j) => link(x, s.nodes[(j + 1) % 12]));
+        for (let b of I.slice(0, i))
+          if (p.distanceTo(b.p) < 4) {
+            let j =
+                (Math.round((Math.atan2(b.p.z - p.z, b.p.x - p.x) * 6) / P) +
+                  12) %
+                12,
+              x = s.nodes[j],
+              y = b.nodes[(j + 6) % 12];
+            link(x, y);
+            for (let l = 0; l < 9; l++) {
+              let t = (l + 0.5) / 9,
+                v = x.clone().lerp(y, t);
+              wood.push(
+                new T.BoxGeometry(0.09, 0.06, 0.38)
+                  .rotateY((-j * P) / 6)
+                  .translate(v.x, 0.65 + 0.085 * sin(t * P), v.z),
+              );
+            }
+          }
+        s.tag = label(
+          "<b>" + String(i + 1).padStart(2, "0") + "</b> " + s.title,
+          p.clone().add(V(0, -0.12, 1.95)),
+          s,
+        );
+      }
+      batch(walls, sea);
+      batch(paths, std("#e4d6c3"));
+      batch(bands, std("#dc835c"));
+      batch(wood, std("#b48560"));
+      for (let [a, c, opacity] of [
+        [foam, "white", 0.55],
+        [shallows, "#c3fafa", 0.24],
+      ])
+        batch(
+          a,
+          new T.MeshBasicMaterial({
+            color: c,
+            transparent: true,
+            opacity,
+            depthWrite: false,
+            polygonOffset: true,
+            polygonOffsetFactor: -1,
+          }),
+        );
+      let geos = {
+          b: new T.BoxGeometry(),
+          r: new RoundedBoxGeometry(1, 1, 1, 2, 0.12),
+          c: new T.CylinderGeometry(0.5, 0.5, 1, 14),
+          k: new T.ConeGeometry(0.5, 1, 12),
+          h: new T.ConeGeometry(0.71, 1, 4).rotateY(P / 4),
+          s: new T.SphereGeometry(0.5, 14, 10),
+          d: new T.SphereGeometry(0.5, 16, 8, 0, 2 * P, 0, P / 2),
+          t: new T.TorusGeometry(0.42, 0.065, 7, 22),
+          i: new T.IcosahedronGeometry(0.5, 1),
+          g: new T.BoxGeometry(),
+          l: new T.SphereGeometry(0.5, 8, 6),
+        },
+        parts = {},
+        base,
+        owner,
+        scale,
+        small = false;
+      const coral = "#db6a41",
+        cream = "#fff5db",
+        ink = "#293642",
+        gold = "#ffbf39",
+        teal = "#39888e",
+        pink = "#f2a9b9",
+        brown = "#ad7151",
+        green = "#87b86b",
+        palette = [coral, teal, "#687ac0", gold, pink];
+      function start(p, obj, size = 1) {
+        base = p;
+        owner = obj;
+        scale = size;
+      }
+      function add(kind, color, x, y, z, w, h = w, d = w, rz = 0, ry = 0) {
+        let m = new T.Matrix4()
+          .makeRotationFromEuler(new T.Euler(0, ry, rz))
+          .scale(
+            V(w, h, d).multiplyScalar(scale * (1 + (random() - 0.5) * 0.0144)),
+          )
+          .setPosition(base.clone().addScaledVector(V(x, y, z), scale));
+        (parts[(small ? "_" : "") + kind] ??= []).push({
+          kind,
+          m,
+          color,
+          obj: owner,
+        });
+      }
+      function model(type, a) {
+        let B = (...args) => add("r", ...args),
+          ball = (...args) => add("s", ...args);
+        B(cream, 0, 0.04, 0, 1, 0.09, 0.86);
+        switch (type) {
+          case "camera":
+            B(ink, 0, 0.42, 0, 0.95, 0.68, 0.55);
+            B(a, 0, 0.79, 0, 0.45, 0.16, 0.35);
+            ball(teal, 0, 0.43, 0.29, 0.52, 0.52, 0.21);
+            add("t", cream, 0, 0.43, 0.39, 0.55);
+            break;
+          case "robot":
+            B(a, 0, 0.38, 0, 0.58, 0.6, 0.46);
+            B(cream, 0, 0.91, 0, 0.95, 0.64, 0.67);
+            B(ink, 0, 0.92, 0.33, 0.77, 0.39, 0.1);
+            for (let x of [-1, 1]) {
+              ball("#72fafa", x * 0.16, 0.94, 0.39, 0.1);
+              B(a, x * 0.41, 0.41, 0, 0.17, 0.42, 0.27, x * 0.33);
+            }
+            add("c", ink, 0, 1.3, 0, 0.04, 0.2);
+            ball(coral, 0, 1.43, 0, 0.16);
+            break;
+          case "cup":
+            B(ink, 0, 0.2, 0, 0.58, 0.26, 0.5);
+            add("c", gold, 0, 0.5, 0, 0.17, 0.5);
+            ball(gold, 0, 0.84, 0, 0.72, 0.66, 0.68);
+            add("c", gold, 0, 1, 0, 0.75, 0.25);
+            for (let x of [-0.37, 0.37]) add("t", gold, x, 0.89, 0, 0.49);
+            break;
+          case "globe":
+            ball("#55a9cd", 0, 0.73, 0, 0.92);
+            for (let i = 0; i < 7; i++)
+              ball(
+                green,
+                0.36 * cos(i),
+                0.73 + 0.31 * sin(i),
+                0.24,
+                0.29,
+                0.23,
+                0.23,
+              );
+            add("t", gold, 0, 0.73, 0, 1.31);
+            add("c", brown, 0, 0.17, 0, 0.53, 0.22);
+            break;
+          case "clock":
+            ball(a, 0, 0.62, 0, 1, 1, 0.45);
+            ball(cream, 0, 0.62, 0.1, 0.86, 0.86, 0.38);
+            B(ink, 0, 0.75, 0.3, 0.045, 0.31, 0.04);
+            B(ink, 0.1, 0.58, 0.3, 0.25, 0.05, 0.04, -0.4);
+            break;
+          case "book":
+            for (let j = 0; j < 3; j++) {
+              let y = 0.12 + j * 0.26;
+              for (let t of [0, 0.21])
+                B(palette[j], (j - 1) * 0.06, y + t, 0, 0.92, 0.06, 0.69);
+              B(cream, (j - 1) * 0.06, y + 0.1, 0, 0.86, 0.18, 0.64);
+            }
+            break;
+          case "bus":
+            B(gold, 0, 0.43, 0, 0.99, 0.55, 0.55);
+            B(cream, 0, 0.73, 0, 1, 0.1, 0.56);
+            for (let x of [-0.32, 0, 0.32])
+              B(ink, x, 0.53, 0.28, 0.24, 0.23, 0.04);
+            for (let x of [-0.3, 0.3]) ball(ink, x, 0.2, 0.23, 0.26);
+            break;
+          case "court":
+            B(teal, 0, 0.1, 0, 0.99, 0.06, 0.75);
+            add("c", ink, 0.35, 0.36, 0, 0.04, 0.54);
+            B(cream, 0.35, 0.61, 0, 0.32, 0.23, 0.06);
+            ball(coral, -0.16, 0.25, 0.12, 0.23);
+            break;
+          case "garden":
+            for (let i = -1; i < 2; i++) {
+              B(brown, i * 0.29, 0.13, 0, 0.26, 0.15, 0.76);
+              for (let z of [-0.23, 0, 0.23]) {
+                ball(green, i * 0.29, 0.25, z, 0.23);
+                ball(i ? pink : gold, i * 0.29, 0.36, z, 0.13);
+              }
+            }
+            break;
+          case "lab":
+          case "screen":
+          case "stage":
+            B(brown, 0, 0.15, 0, 0.97, 0.16, 0.8);
+            B(ink, 0, 0.63, -0.24, 0.92, 0.68, 0.12);
+            for (let j = 0; j < 3; j++)
+              B(
+                j ? a : cream,
+                -0.12,
+                0.8 - j * 0.15,
+                -0.17,
+                0.59 - j * 0.1,
+                0.05,
+                0.02,
+              );
+            for (let x of [-0.25, 0.25]) {
+              B(a, x, 0.35, 0.2, 0.23, 0.3, 0.22);
+              ball("#f8c59e", x, 0.59, 0.2, 0.25);
+            }
+            break;
+          default:
+            B("#f4ebdd", 0, 0.43, 0, 0.9, 0.76, 0.74);
+            B("#a34e34", 0, 0.82, 0, 1, 0.09, 0.85);
+            add(
+              "h",
+              type === "clinic" ? teal : coral,
+              0,
+              1,
+              0,
+              1.07,
+              0.36,
+              0.95,
+            );
+            B(brown, 0, 0.29, 0.39, 0.21, 0.46, 0.06);
+            for (let x of [-0.29, 0.29])
+              for (let z of [-0.38, 0.38])
+                add("g", "#86a8a6", x, 0.51, z, 0.19, 0.24, 0.035);
+            if (type === "hall") {
+              B(cream, 0, 1.09, 0, 0.4, 0.53, 0.41);
+              add("h", teal, 0, 1.45, 0, 0.49, 0.28, 0.5);
+              ball(gold, 0, 1.62, 0, 0.12);
+              ball(ink, 0, 1.16, 0.22, 0.26, 0.26, 0.05);
+              ball(cream, 0, 1.16, 0.24, 0.21, 0.21, 0.03);
+            }
+            if (type === "clinic")
+              for (let w of [0.1, 0.32])
+                B(coral, 0, 0.62, 0.42, w, 0.032 / w, 0.03);
+        }
+      }
+      function tree(n) {
+        add("c", brown, 0, 0.32, 0, 0.1, 0.62);
+        if (n % 3 === 0)
+          for (let j = 0; j < 3; j++)
+            add(
+              "k",
+              ["#498271", "#72a563", green][j],
+              0,
+              0.54 + j * 0.21,
+              0,
+              0.66 - j * 0.12,
+              0.58,
+            );
+        else
+          for (let j = 0; j < 4; j++)
+            add(
+              "s",
+              n % 3 === 1
+                ? [pink, "#ffced2"][j % 2]
+                : [green, "#a4ce76"][j % 2],
+              cos(j * 2) * 0.14,
+              0.64 + j * 0.082,
+              sin(j * 2) * 0.13,
+              0.49,
+              0.55,
+              0.49,
+            );
+      }
+      for (let s of I) {
+        s.items.forEach((o, j) => {
+          o.s = s;
+          o.p = s.p
+            .clone()
+            .add(
+              [
+                V(0, 0, -0.58),
+                V(-0.78, 0, 0.25),
+                V(0, 0, 0.76),
+                V(0.8, 0, 0.18),
+              ][j],
+            );
+          start(o.p, o, j ? 0.62 : 1.15);
+          model(o.model, palette[s.i % 5]);
+        });
+        for (let j = 0; j < 6; j++) {
+          let a = (j * P) / 3 + P / 6;
+          start(s.nodes[j * 2 + 1], s);
+          add("c", ink, 0, 0.19, 0, 0.032, 0.4);
+          add("l", cream, 0, 0.41, 0, 0.115);
+          if (j !== 1) {
+            start(
+              s.p.clone().add(V(cos(a - 0.18) * 1.47, 0, sin(a - 0.18) * 1.47)),
+              s,
+              0.62 + random() * 0.48,
+            );
+            tree(s.i);
+          }
+          small = true;
+          start(
+            s.p.clone().add(V(cos(a + 0.21) * 1.48, 0, sin(a + 0.21) * 1.48)),
+            s,
+          );
+          add("s", green, 0, 0.11, 0, 0.29, 0.23, 0.29);
+          add("s", gold, 0, 0.21, 0, 0.08);
+          small = false;
+        }
+      }
+      for (let [x, z] of [
+        [-10, -7],
+        [10, 2],
+        [-6, 6],
+        [6, 6],
+        [12, -10],
+      ]) {
+        start(V(x, -0.18, z));
+        add("s", "#e9ce92", 0, 0, 0, 2, 0.58, 1.6);
+        add("s", green, 0, 0.12, 0, 1.72, 0.5, 1.38);
+        if (x === 10) {
+          for (let i = 0; i < 5; i++)
+            add(
+              "c",
+              i % 2 ? coral : cream,
+              0,
+              0.45 + i * 0.29,
+              0,
+              0.61 - i * 0.05,
+              0.31,
+            );
+          add("k", coral, 0, 1.98, 0, 0.77, 0.48);
+        } else tree(Math.abs(x));
+      }
+      for (let [x, z] of [
+        [4, 4],
+        [-8, 3],
+        [9, -7],
+        [-10, -3],
+      ]) {
+        start(V(x, -0.14, z));
+        add("r", coral, 0, 0.04, 0, 0.83, 0.18, 0.34);
+        add("c", brown, 0, 0.49, 0, 0.036, 0.95);
+        add("k", cream, 0, 0.59, 0, 0.61, 0.74, 0.09);
+      }
+      let solid = std("white", { roughness: 0.78 }),
+        batches = [];
+      for (let [k, list] of Object.entries(parts)) {
+        let kind = list[0].kind,
+          m = new T.InstancedMesh(
+            geos[kind],
+            "gl".includes(kind) ? glow : solid,
+            list.length,
+          );
+        list.forEach(({ m: a, color }, i) => {
+          m.setMatrixAt(i, a);
+          m.setColorAt(i, C(color));
+        });
+        m.userData.list = list;
+        m.castShadow = m.receiveShadow = true;
+        S.add(m);
+        hits.push(m);
+        batches.push([k, m, list]);
+      }
+      let noise = new SimplexNoise({ random }),
+        land = new T.PlaneGeometry(170, 170, 160, 160).rotateX(-P / 2),
+        pos = land.attributes.position,
+        colors = [];
+      function height(x, z) {
+        let r = Math.hypot(x, z);
+        return (
+          Math.floor(
+            (-1.7 +
+              T.MathUtils.smoothstep(r, 16, 44) *
+                (10 +
+                  noise.noise(x / 10, z / 10) * 6 +
+                  noise.noise(x / 4, z / 4) * 1.7) *
+                (z > 0 ? 0.35 : 1)) *
+              3,
+          ) / 3
+        );
+      }
+      for (let i = 0; i < pos.count; i++) {
+        let h = height(pos.getX(i), pos.getZ(i));
+        pos.setY(i, h);
+        colors.push(
+          ...C(
+            h < 0
+              ? "#8fb3ad"
+              : h < 0.5
+                ? "#d9c9a3"
+                : h < 3
+                  ? "#aec493"
+                  : h < 6
+                    ? "#a3b986"
+                    : h < 10
+                      ? "#6f8a62"
+                      : "#b2a38d",
+          ).toArray(),
+        );
+      }
+      land.setAttribute("color", new T.Float32BufferAttribute(colors, 3));
+      mesh(land, std("white", { flatShading: true, vertexColors: true }));
+      for (let g of [geos.k, geos.i]) {
+        let m = new T.InstancedMesh(
+          g,
+          std("white", { flatShading: true }),
+          mobile() ? 600 : 2100,
+        );
+        for (let i = 0; i < m.count; i++) {
+          let a = random() * 2 * P,
+            r = 16 + random() * 36,
+            x = r * cos(a),
+            z = r * sin(a),
+            h = height(x, z),
+            w = 0.5 + random();
+          m.setMatrixAt(
+            i,
+            new T.Matrix4()
+              .makeScale(w, w * 1.7, w)
+              .setPosition(x, h > 0 ? h + w * 0.42 : -4, z),
+          );
+          m.setColorAt(i, C(["#638f75", "#87ab6b", "#50857b"][i % 3]));
+        }
+        S.add(m);
+      }
+      let clouds = [];
+      for (let j = 0; j < 12; j++)
+        for (let k = -2; k <= 2; k++)
+          clouds.push(
+            new T.SphereGeometry(2.6 - Math.abs(k) * 0.6, 10, 8).translate(
+              j * 9 - 54 + k * 1.6,
+              11 + (j % 4) * 2,
+              -29 - (j % 3) * 9,
+            ),
+          );
+      let cloud = batch(clouds, std("white"));
+      update.push(() => {
+        cloud.position.x = (time * 0.22) % 108;
+        for (let [k, m] of batches)
+          if (k.startsWith("_")) m.visible = O.getDistance() < 26;
+      });
+      const div = (id, html) => {
+        let d = document.createElement("div");
+        d.id = id;
+        d.innerHTML = html;
+        document.body.append(d);
+        return d;
+      };
+      div(
+        "style",
+        `<style>
 #brand,#nav,#hud,.sheet,#toggle,#legend,#log{position:fixed;z-index:2;background:#fffcf4ed;backdrop-filter:blur(16px);border:1px solid #fff9;box-shadow:0 5px 15px #47291112,0 16px 45px #33241815;border-radius:18px;padding:6px}
 #brand{left:22px;top:22px;padding:15px 21px;display:flex;align-items:center;gap:13px}#brand i{background:#db6a41;color:white;width:46px;text-align:center;border-radius:16px;font:34px/46px Georgia}strong{font-size:23px;letter-spacing:.5px}small{display:block;font:700 10px ui-monospace,monospace;letter-spacing:2px;color:#996044;margin-bottom:4px}
 #nav{left:22px;top:114px}#nav button{padding:9px 13px}#hud{bottom:24px;left:50%;transform:translateX(-50%);display:flex;align-items:center;border-radius:30px;padding:9px 14px;white-space:nowrap}#hud button{font-size:12px;min-width:54px;border-radius:16px}#hud i{display:block;font:22px/26px system-ui}#clock{font:italic bold 26px Georgia;padding:0 17px 0 8px}#hud button:nth-child(6){margin-left:12px}#toggle,.handle{display:none}.sheet,#log{padding:20px;overflow:auto;max-height:calc(100dvh - 132px);border-radius:22px;top:21px;right:21px;width:318px;z-index:4}#card{left:22px;top:185px;width:340px;max-height:calc(100dvh - 300px)}#log{max-height:46vh;font-size:13px}.close{float:right;font-size:21px;width:44px}h2{margin:7px 0 18px}p{line-height:1.7}input,select{width:100%;background:#eeeae0;margin:6px 0 10px}.row{width:100%;text-align:left;border-bottom:1px solid #37250014}.chip{background:white;border-radius:99px;box-shadow:0 2px 8px #4a2a1414;margin:3px;font-size:13px}summary{padding-top:12px}details button{padding-left:24px;color:#466360}.num{display:inline-block;padding:12px;background:#f7e8cd;border-radius:14px;margin:3px}.num b{font:italic 32px Georgia;color:#b74e2c}#legend{bottom:119px;left:50%;transform:translateX(-50%);font-size:12px;padding:9px 16px;white-space:nowrap}.teacher{background:#315e61;color:white;font-size:11px}.pin{background:#db6a41;color:white;font-size:18px;padding:4px 8px}[hidden]{display:none!important}#thumb{width:150px;display:block;margin:auto}
-</style>`)
-const btn=(t,id)=>'<button id="'+id+'">'+tr(t)+'</button>',pad=n=>String(Math.floor(n)).padStart(2,'0'),circle='①②③④⑤⑥⑦',route=f=>I[f.a].title+' → '+I[f.b].title,levels={official:tr('已確認|Confirmed'),thematic:tr('主題相關|Related'),pending:tr('待確認|Pending')}
-div('brand','<i>♒︎</i><div><small>AQUARIUS · '+tr('政策島|POLICY ISLES')+'</small><strong>'+tr('AI 學程群島|AI Campus')+'</strong></div>')
-div('nav',btn('⌖ 全景|⌖ Map','all')+btn('☰ 清單|☰ List','list')+btn('? 說明|? Help','help'))
-let card=div('card',''),side=div('side',''),log=div('log',''),legend=div('legend',tr('━━ 已確認　┄┄ 主題相關　··· 待確認|━━ Confirmed　┄┄ Related　··· Pending')),hud=div('hud','<div id=clock></div>'+['◒ 清晨|Dawn','☀ 白天|Noon','◓ 黃昏|Dusk','☾ 夜晚|Night','♙ 名牌|Names','♧ 搬運|Carry','⌁ 協作線|Links','Ⅱ 暫停|Pause','⊞ 鳥瞰|Aerial','≡ 日誌|Log'].map((x,i)=>btn('<i>'+x[0]+'</i>'+tr(x.slice(2)),'h'+i)).join(''))
-card.className=side.className='sheet';for(let d of [side,card,legend,log])d.hidden=true
-let buttons=[],pins=[],flags=[false,true,false,false,false,false],tab=0
-function row(t,obj,cls='row'){return '<button class="'+cls+'" data-id="'+(buttons.push(obj)-1)+'">'+t+'</button>'}
-document.addEventListener('click',e=>{let b=e.target.closest('[data-id]');if(b)pick(buttons[b.dataset.id])})
-function panel(d,title,content){d.hidden=false;d.scrollTop=0;d.innerHTML='<div class=handle></div><button class=close aria-label="Close">×</button><h2>'+title+'</h2>'+content;d.querySelector('.close').onclick=()=>{d.hidden=true;if(d===card)clear();dirty=true};dirty=true}
-function fly(p,offset,shift=false){let t=p.clone();if(shift){if(mobile())t.y-=offset.length()*.105;else t.addScaledVector(V(offset.z,0,-offset.x).normalize(),-Math.min(1.5,offset.length()*.12))}
-flight={a:K.position.clone(),b:O.target.clone(),c:t.clone().add(offset),t,start:performance.now()};dirty=true}
-function clear(){chosen=null;card.hidden=true;for(let o of pins)S.remove(o);pins=[];tags=tags.filter(t=>t.o.parent);dirty=true}
-function related(s){return F.filter(f=>[f.a,f.b].includes(s.i))}
-function listing(){log.hidden=true;flags[5]=false;if(mobile())clear();panel(side,tr('探索群島|Explore'),'<input id=query placeholder="'+tr('搜尋課程、老師或主題|Search the campus')+'">'+btn('政策主題|Topics','topics')+btn('協作關係|Links','links')+'<div id=results></div>')
-function search(){let q=$('query').value.trim().toLowerCase(),has=x=>x.toLowerCase().includes(q);$('topics').classList.toggle('on',!tab);$('links').classList.toggle('on',!!tab)
-$('results').innerHTML=(tab?F.filter(f=>has(route(f)+f.c)).map(f=>row(route(f)+' · '+f.c,f)):I.map(s=>{let items=s.items.map((o,j)=>has(s.title+o.name)?row(circle[j]+' '+o.name,o):'').join('')+(s.teacher&&has(s.teacher.name+s.title)?row(s.teacher.name,s.teacher):'');return items?'<details '+(q?'open':'')+'><summary>'+pad(s.i+1)+'　'+s.title+'</summary>'+row(tr('前往島嶼|Visit island')+' ↗',s)+items+'</details>':''})).join('')||tr('沒有符合結果|No matches')}
-$('query').oninput=search;$('topics').onclick=()=>{tab=0;search()};$('links').onclick=()=>{tab=1;search()};search()}
-$('list').onclick=()=>side.hidden?listing():side.hidden=true
-$('all').onclick=()=>{clear();side.hidden=log.hidden=true;flags[4]=flags[5]=false;fly(center,home())}
-function help(){clear();side.hidden=true;panel(card,tr('歡迎來到政策島|Welcome'),tr('<p>① 拖曳旋轉、滾輪縮放。手機用一指平移，雙指旋轉或縮放。</p><p>② 點島名看課程，點綠色名牌認識老師。</p><p>③ 打開協作線，跟著學生探索跨島任務。</p>|<p>① Drag to orbit and scroll to zoom. On touch screens pan with one finger and rotate or pinch with two.</p><p>② Pick an island or a teal faculty label.</p><p>③ Turn on links to follow student missions.</p>')+btn('參訪紀錄|Visitor stats','stats')+'<p>'+tr('示範市 · 師資與數據皆為虛構|Demo city · Fictional faculty and curriculum')+'</p>');$('stats').onclick=stats}
-let stats=()=>{}
-$('help').onclick=help
-function thumbnail(o){let scene=new T.Scene,cam=new T.PerspectiveCamera(32,1,.1,20);scene.add(new T.HemisphereLight(0xffffff,0x998877,2));let l=new T.DirectionalLight(0xffefcc,2);l.position.set(3,6,4);scene.add(l)
-for(let [,m,list] of batches)for(let part of list)if(part.obj===o){let x=new T.Mesh(m.geometry,std(part.color));x.applyMatrix4(part.m);scene.add(x)}
-let box=new T.Box3().setFromObject(scene),p=box.getCenter(V());cam.position.copy(p).addScaledVector(V(.5,.55,1).normalize(),box.getSize(V()).length()*1.7);cam.lookAt(p)
-let target=new T.WebGLRenderTarget(160,160,{colorSpace:T.SRGBColorSpace}),pixels=new Uint8Array(160*160*4);R.setRenderTarget(target);R.render(scene,cam);R.readRenderTargetPixels(target,0,0,160,160,pixels);R.setRenderTarget(null);$('thumb').getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(pixels.buffer),160),0,0);target.dispose();scene.children.forEach(x=>x.material?.dispose())}
-pick=o=>{if(!o)return;clear();side.hidden=true;flags[4]=false;chosen=o;let s=o.s||o,f=o.flow||(o.level&&o)
-if(f){panel(card,route(f),'<small>'+levels[f.level]+'</small><p>'+f.grade+' · '+tr('搬運|Carrying')+' '+f.c+'</p>'+[f.a,f.b].map(i=>row(I[i].title,I[i],'chip')).join(''));fly(o.p||I[f.a].p.clone().lerp(I[f.b].p,.5),o.p?V(1.6,2.5,3.2):V(2.75,5.3,6.2).multiplyScalar(1+I[f.a].p.distanceTo(I[f.b].p)/7),true);return}
-fly(o.p,o.s?V(1.6,2.5,3.2):V(2.75,5.3,6.2),true)
-if(o.bio){panel(card,o.name,'<p>'+o.bio+'</p>'+row(s.title,s));return}
-if(o.model){panel(card,o.name,'<canvas width=160 height=160 style="transform:scaleY(-1)" id=thumb></canvas><p>'+o.desc+'</p>'+o.facts.map(x=>'<span class=num>'+x.replace(/\d+/,'<b>$&</b>')+'</span>').join('')+'<p>'+[1,2,4].map(y=>'<span style="opacity:'+(o.year===y?1:.4)+'">'+tr('第 |Year ')+(y===2?'2–3':y)+tr(' 年| ')+'</span>').join(' → ')+'</p>'+row('← '+s.title,s));thumbnail(o);return}
-panel(card,'<em>'+pad(s.i+1)+'</em> '+s.title,'<p>'+s.items[0].desc+'</p>'+(s.teacher?row('♙ '+s.teacher.name,s.teacher,'chip'):'')+s.items.map((x,i)=>row(circle[i]+'　'+x.name,x)).join('')+'<p>'+tr('協作關係|Connections')+'</p>'+related(s).map(f=>row(route(f),f,'chip')).join(''))
-s.items.forEach((x,i)=>{let a=x.p.clone().add(V(0,i?.68:1.48,0)),b=a.clone().add(V(0,.55,0)),line=new T.Line(new T.BufferGeometry().setFromPoints([a,b]),new T.LineBasicMaterial({color:coral,depthTest:false,transparent:true}));S.add(line);pins.push(line,label(circle[i],b,x,'pin'))})}
-let ray=new T.Raycaster,down
-window.addEventListener('pointerdown',e=>{flight=null;down=e.isPrimary?[e.clientX,e.clientY]:null},true)
-R.domElement.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;ray.setFromCamera(new T.Vector2(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2),K);for(let h of ray.intersectObjects(hits,false)){if(!h.object.visible)continue;let d=h.object.userData,obj=d.obj||d.list?.[h.instanceId]?.obj;if(obj){pick(obj);return}}})
-window.onkeydown=e=>{if(e.key==='Escape'){clear();side.hidden=log.hidden=true;flags[5]=false}if(e.target.matches('input,select')||!e.key.startsWith('Arrow'))return;let v=new T.Spherical().setFromVector3(K.position.clone().sub(O.target));v.theta+=e.key==='ArrowLeft'?-.12:e.key==='ArrowRight'?.12:0;v.phi+=e.key==='ArrowUp'?-.1:e.key==='ArrowDown'?.1:0;K.position.setFromSpherical(v).add(O.target);flight=null;dirty=true}
-let showLog=()=>{}
-for(let j=0;j<10;j++)$('h'+j).onclick=()=>{if(j<4)min=[360,720,1080,1260][j];else{let k=j-4;flags[k]=!flags[k];paused=flags[3];if(k===4){clear();fly(center,flags[k]?V(.01,42,6):home())}if(k===5){side.hidden=true;log.hidden=!flags[k];if(flags[k])showLog()}}dirty=true}
-let last='',lastObj
-update.push(()=>{
-if(flight){let {a,b,c,t,start}=flight,x=motion.matches?1:Math.min(1,(performance.now()-start)/800),f=x<.5?4*x**3:1-4*(1-x)**3;K.position.lerpVectors(a,c,f);O.target.lerpVectors(b,t,f);K.lookAt(O.target);if(x===1){flight=null;O.minPolarAngle=flags[4]?0:25*P/180}}
-$('clock').textContent=pad(min/60)+':'+pad(min%60);flags.forEach((v,i)=>$('h'+(4+i)).classList.toggle('on',v))
-let active=DATA.dayCycle.filter(x=>x[0]<=min).at(-1)[1],s=chosen?.s||chosen
-if(last!==active||lastObj!==chosen){last=active;lastObj=chosen
-for(let x of I){x.tag.element.classList.toggle('on',s===x);x.tag.element.style.opacity=s&&s!==x?.54:1}
-for(let [,m,list] of batches){list.forEach(({color,obj},i)=>{if(!obj?.model)return;let c=C(color);if(active.split(' ').includes(obj.id))c.lerp(C('#fcea8b'),.22);if(obj===chosen||obj.s===chosen)c.lerp(C(coral),.22);m.setColorAt(i,c)});m.instanceColor.needsUpdate=true}}})
-function path(a,b){let q=new Set(graph.keys()),dist=new Map([[a,0]]),prev=new Map
-while(q.size){let x=[...q].sort((a,b)=>(dist.get(a)??Infinity)-(dist.get(b)??Infinity))[0];q.delete(x);if(x===b)break;for(let y of graph.get(x)){let v=dist.get(x)+x.distanceTo(y);if(v<(dist.get(y)??Infinity)){prev.set(y,x);dist.set(y,v)}}}
-let p=[b];while(b!==a)p.unshift(b=prev.get(b));return p}
-let people=[],events=[],filter='',feed
-function event(w,i){events.unshift({f:w.flow,str:pad(min/60)+':'+pad(min%60)+'　'+w.flow.grade+' · '+[tr('出發|Depart'),tr('到站|Arrive'),tr('交接|Handoff')][i]+' '+w.flow.c+' · '+I[w.dir===1?w.flow.b:w.flow.a].title});events.length=Math.min(events.length,90);feed?.()}
-showLog=()=>{panel(log,'<span style="color:#418855">● LIVE</span> '+tr('城市日誌|City log'),'<select id=filter><option value="">'+tr('全部路線|All links')+'</option>'+F.map((f,i)=>'<option value="'+i+'">'+route(f)+'</option>').join('')+'</select><div id=feed></div>');$('filter').value=filter;$('filter').onchange=e=>{filter=e.target.value;feed()};feed=()=>{if(!log.hidden)$('feed').innerHTML=events.filter(x=>!filter||x.f===F[filter]).slice(0,18).map(x=>'<p>'+x.str+'</p>').join('')||tr('等待下一班…|Waiting for arrivals…')};feed();log.querySelector('.close').onclick=()=>{flags[5]=false;log.hidden=true;dirty=true}}
-for(let [i,f] of F.entries()){
-let pts=path(I[f.a].nodes[3],I[f.b].nodes[3]),curve=f.curve=new T.CurvePath;for(let j=1;j<pts.length;j++)curve.add(new T.LineCurve3(pts[j-1],pts[j]))
-let length=f.length=curve.getLength(),mat=new T.ShaderMaterial({transparent:true,opacity:.82,uniforms:{time:uniforms.time,style:{value:0},len:{value:length}},vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec2 v;uniform float time,style,len;void main(){float u=v.x*len*5.-time*1.4;if(fract(u)>style)discard;gl_FragColor=vec4(.93,.31,.14,.82);}'})
-let line=f.line=mesh(new T.TubeGeometry(curve,Math.ceil(length*10),.035,6),mat);line.position.y=.056;line.userData.obj=f;hits.push(line)
-let badge=new T.SpriteMaterial({map:texture(c=>{c.fillStyle='white';c.strokeStyle=coral;c.lineWidth=8;c.beginPath();c.arc(64,64,58,0,P*2);c.fill();c.stroke();c.fillStyle=ink;c.font='bold 66px system-ui';c.textAlign='center';c.fillText(['◫','▣','✎','◎','♕','◇','◉','▤'][i],64,87)},128),depthWrite:false})
-for(let j=0;j<Math.min(14,4+Math.floor(length/3));j++){let w={flow:f,phase:random(),p:V(),dir:j%2?-1:1,d:random()*length,speed:(i===1?.62:.32)+random()*.08,wait:0,color:palette[i%5],badge:new T.Sprite(badge)};w.bubble=label(tr('正在搬 |Carrying ')+f.c,V(),w);S.add(w.badge);people.push(w)}}
-for(let [i,n,special] of DATA.teachers){let s=I[i],w=s.teacher={name:en?'Prof. '+tr(n):tr(n)+'老師',bio:tr('你好，我是|Hello, I’m ')+tr(n)+tr('，專長是|. I specialize in ')+tr(special)+tr('。來和我一起探索|. Join me for ')+s.items[0].name+'。',s,p:s.p.clone().add(V(-.68,.03,.88)),color:teal,phase:0};w.label=label(w.name,w.p.clone().add(V(0,.81,0)),w,'teacher');people.push(w)}
-let dyn={},matrix=new T.Matrix4,root=new T.Matrix4
-for(let [k,g] of Object.entries({limb:new T.CapsuleGeometry(.5,.7,2,6),head:geos.s,hair:geos.d,box:geos.b,hat:geos.k,wheel:geos.t,shadow:new T.CircleGeometry(.5,12).rotateX(-P/2)})){let m=dyn[k]=new T.InstancedMesh(g,k==='shadow'?new T.MeshBasicMaterial({transparent:true,opacity:.22,color:0}):solid,people.length*12);m.instanceMatrix.setUsage(T.DynamicDrawUsage);m.frustumCulled=false;m.userData.list=[];S.add(m);if(k!=='shadow')hits.push(m)}
-function part(w,k,c,x,y,z,a,b=a,d=a,rx=0,ry=0){let m=dyn[k],j=m.count++;matrix.makeRotationFromEuler(new T.Euler(rx,ry,0)).scale(V(a,b,d)).setPosition(x,y,z).premultiply(root);m.setMatrixAt(j,matrix);m.setColorAt(j,C(c));m.userData.list[j]={obj:w}}
-update.push(dt=>{
-let s=chosen?.s||chosen,dist=O.getDistance()
-for(let f of F){f.line.visible=flags[2]||chosen===f||chosen?.flow===f||s===I[f.a]||s===I[f.b];f.line.material.uniforms.style.value=motion.matches?.6:({official:1,thematic:.6,pending:.3})[f.level]}
-legend.hidden=!F.some(f=>f.line.visible)
-for(let m of Object.values(dyn))m.count=0
-for(let w of people){let f=w.flow,angle=0,bob=0,step=0,size=f?T.MathUtils.clamp(dist/20,1,1.45):1.55
-if(f){if(w.wait>0){w.wait-=dt;if(w.wait<=0){event(w,2);w.dir*=-1;event(w,0)}}else{w.d+=dt*w.dir*w.speed;if(w.d>=f.length||w.d<=0){w.d=T.MathUtils.clamp(w.d,0,f.length);w.wait=1.4;event(w,1)}step=sin(time*9+w.phase*20);bob=Math.abs(step)*.012}
-let t=w.d/f.length,v=f.curve.getTangent(t).multiplyScalar(w.dir);angle=Math.atan2(v.x,v.z);w.p.copy(f.curve.getPoint(t)).add(V(v.z*.065,.04,-v.x*.065));w.badge.visible=flags[1]&&dist<16;w.badge.scale.setScalar(.17);w.badge.position.copy(w.p).y+=.5;w.bubble.visible=flags[0]&&dist<14;w.bubble.position.copy(w.p).y+=.72}
-root.makeRotationY(angle).scale(V(size,size,size)).setPosition(w.p.x,w.p.y+bob,w.p.z)
-let skin='#fac29c',hair=f?'#50362d':'#41394b'
-part(w,'shadow',ink,0,.004-bob,0,.19,1,.14);part(w,'limb',w.color,0,.153,0,.108,.09,.1);part(w,'head',skin,0,.281,0,.157);part(w,'hair',hair,0,.286,-.009,.173)
-for(let j of [-1,1]){part(w,'head',ink,j*.031,.278,.073,.014);part(w,'limb',ink,j*.029,.061,j*step*.025,.036,.062,.036,j*step*.55);part(w,'limb',skin,j*.067,.152,-j*step*.022,.029,.057,.029,-j*step*.45)}
-if(!f){part(w,'box',cream,0,.15,.055,.047,.06,.01);for(let j of [-1,1])part(w,'wheel',ink,j*.033,.28,.079,.059,.059,.06)}
-else{let i=F.indexOf(f);if(i%3===0)part(w,'hair',gold,0,.316,0,.19);if(i===6)part(w,'hat',brown,0,.38,0,.24,.09,.24);if(i===1)for(let j of [-1,1])part(w,'wheel',ink,0,.067,j*.12,.14,.14,.14,0,P/2);if(flags[1])part(w,'box',cream,0,.159,.09,.11,.08,.07)}}
-for(let m of Object.values(dyn)){m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true;m.boundingSphere=null}})
-motion.onchange=()=>dirty=true
-let prev=0
-function frame(now){let dt=Math.min(.08,(now-prev)/1000);prev=now;if(paused||motion.matches)dt=0;if(dt){min=(min+dt*10)%1440;time+=dt;dirty=true}
-O.update();if(dirty||flight){light();for(let fn of update)fn(dt);sky.position.copy(K.position);R.render(S,K);L.render(S,K);dirty=false}requestAnimationFrame(frame)}
-frame(0);$('load').remove()
-}catch(e){$('load').textContent='WebGL / CDN 初始化失敗 · '+e.message;console.error(e)}
-</script></html>
+</style>`,
+      );
+      const btn = (t, id) => '<button id="' + id + '">' + tr(t) + "</button>",
+        pad = (n) => String(Math.floor(n)).padStart(2, "0"),
+        circle = "①②③④⑤⑥⑦",
+        route = (f) => I[f.a].title + " → " + I[f.b].title,
+        levels = {
+          official: tr("已確認|Confirmed"),
+          thematic: tr("主題相關|Related"),
+          pending: tr("待確認|Pending"),
+        };
+      div(
+        "brand",
+        "<i>♒︎</i><div><small>AQUARIUS · " +
+          tr("政策島|POLICY ISLES") +
+          "</small><strong>" +
+          tr("AI 學程群島|AI Campus") +
+          "</strong></div>",
+      );
+      div(
+        "nav",
+        btn("⌖ 全景|⌖ Map", "all") +
+          btn("☰ 清單|☰ List", "list") +
+          btn("? 說明|? Help", "help"),
+      );
+      let card = div("card", ""),
+        side = div("side", ""),
+        log = div("log", ""),
+        legend = div(
+          "legend",
+          tr(
+            "━━ 已確認　┄┄ 主題相關　··· 待確認|━━ Confirmed　┄┄ Related　··· Pending",
+          ),
+        ),
+        hud = div(
+          "hud",
+          "<div id=clock></div>" +
+            [
+              "◒ 清晨|Dawn",
+              "☀ 白天|Noon",
+              "◓ 黃昏|Dusk",
+              "☾ 夜晚|Night",
+              "♙ 名牌|Names",
+              "♧ 搬運|Carry",
+              "⌁ 協作線|Links",
+              "Ⅱ 暫停|Pause",
+              "⊞ 鳥瞰|Aerial",
+              "≡ 日誌|Log",
+            ]
+              .map((x, i) =>
+                btn("<i>" + x[0] + "</i>" + tr(x.slice(2)), "h" + i),
+              )
+              .join(""),
+        );
+      card.className = side.className = "sheet";
+      for (let d of [side, card, legend, log]) d.hidden = true;
+      let buttons = [],
+        pins = [],
+        flags = [false, true, false, false, false, false],
+        tab = 0;
+      function row(t, obj, cls = "row") {
+        return (
+          '<button class="' +
+          cls +
+          '" data-id="' +
+          (buttons.push(obj) - 1) +
+          '">' +
+          t +
+          "</button>"
+        );
+      }
+      document.addEventListener("click", (e) => {
+        let b = e.target.closest("[data-id]");
+        if (b) pick(buttons[b.dataset.id]);
+      });
+      function panel(d, title, content) {
+        d.hidden = false;
+        d.scrollTop = 0;
+        d.innerHTML =
+          '<div class=handle></div><button class=close aria-label="Close">×</button><h2>' +
+          title +
+          "</h2>" +
+          content;
+        d.querySelector(".close").onclick = () => {
+          d.hidden = true;
+          if (d === card) clear();
+          dirty = true;
+        };
+        dirty = true;
+      }
+      function fly(p, offset, shift = false) {
+        let t = p.clone();
+        if (shift) {
+          if (mobile()) t.y -= offset.length() * 0.105;
+          else
+            t.addScaledVector(
+              V(offset.z, 0, -offset.x).normalize(),
+              -Math.min(1.5, offset.length() * 0.12),
+            );
+        }
+        flight = {
+          a: K.position.clone(),
+          b: O.target.clone(),
+          c: t.clone().add(offset),
+          t,
+          start: performance.now(),
+        };
+        dirty = true;
+      }
+      function clear() {
+        chosen = null;
+        card.hidden = true;
+        for (let o of pins) S.remove(o);
+        pins = [];
+        tags = tags.filter((t) => t.o.parent);
+        dirty = true;
+      }
+      function related(s) {
+        return F.filter((f) => [f.a, f.b].includes(s.i));
+      }
+      function listing() {
+        log.hidden = true;
+        flags[5] = false;
+        if (mobile()) clear();
+        panel(
+          side,
+          tr("探索群島|Explore"),
+          '<input id=query placeholder="' +
+            tr("搜尋課程、老師或主題|Search the campus") +
+            '">' +
+            btn("政策主題|Topics", "topics") +
+            btn("協作關係|Links", "links") +
+            "<div id=results></div>",
+        );
+        function search() {
+          let q = $("query").value.trim().toLowerCase(),
+            has = (x) => x.toLowerCase().includes(q);
+          $("topics").classList.toggle("on", !tab);
+          $("links").classList.toggle("on", !!tab);
+          $("results").innerHTML =
+            (tab
+              ? F.filter((f) => has(route(f) + f.c)).map((f) =>
+                  row(route(f) + " · " + f.c, f),
+                )
+              : I.map((s) => {
+                  let items =
+                    s.items
+                      .map((o, j) =>
+                        has(s.title + o.name)
+                          ? row(circle[j] + " " + o.name, o)
+                          : "",
+                      )
+                      .join("") +
+                    (s.teacher && has(s.teacher.name + s.title)
+                      ? row(s.teacher.name, s.teacher)
+                      : "");
+                  return items
+                    ? "<details " +
+                        (q ? "open" : "") +
+                        "><summary>" +
+                        pad(s.i + 1) +
+                        "　" +
+                        s.title +
+                        "</summary>" +
+                        row(tr("前往島嶼|Visit island") + " ↗", s) +
+                        items +
+                        "</details>"
+                    : "";
+                })
+            ).join("") || tr("沒有符合結果|No matches");
+        }
+        $("query").oninput = search;
+        $("topics").onclick = () => {
+          tab = 0;
+          search();
+        };
+        $("links").onclick = () => {
+          tab = 1;
+          search();
+        };
+        search();
+      }
+      $("list").onclick = () =>
+        side.hidden ? listing() : (side.hidden = true);
+      $("all").onclick = () => {
+        clear();
+        side.hidden = log.hidden = true;
+        flags[4] = flags[5] = false;
+        fly(center, home());
+      };
+      function help() {
+        clear();
+        side.hidden = true;
+        panel(
+          card,
+          tr("歡迎來到政策島|Welcome"),
+          tr(
+            "<p>① 拖曳旋轉、滾輪縮放。手機用一指平移，雙指旋轉或縮放。</p><p>② 點島名看課程，點綠色名牌認識老師。</p><p>③ 打開協作線，跟著學生探索跨島任務。</p>|<p>① Drag to orbit and scroll to zoom. On touch screens pan with one finger and rotate or pinch with two.</p><p>② Pick an island or a teal faculty label.</p><p>③ Turn on links to follow student missions.</p>",
+          ) +
+            btn("參訪紀錄|Visitor stats", "stats") +
+            "<p>" +
+            tr(
+              "示範市 · 師資與數據皆為虛構|Demo city · Fictional faculty and curriculum",
+            ) +
+            "</p>",
+        );
+        $("stats").onclick = stats;
+      }
+      let stats = () => {};
+      $("help").onclick = help;
+      function thumbnail(o) {
+        let scene = new T.Scene(),
+          cam = new T.PerspectiveCamera(32, 1, 0.1, 20);
+        scene.add(new T.HemisphereLight(0xffffff, 0x998877, 2));
+        let l = new T.DirectionalLight(0xffefcc, 2);
+        l.position.set(3, 6, 4);
+        scene.add(l);
+        for (let [, m, list] of batches)
+          for (let part of list)
+            if (part.obj === o) {
+              let x = new T.Mesh(m.geometry, std(part.color));
+              x.applyMatrix4(part.m);
+              scene.add(x);
+            }
+        let box = new T.Box3().setFromObject(scene),
+          p = box.getCenter(V());
+        cam.position
+          .copy(p)
+          .addScaledVector(
+            V(0.5, 0.55, 1).normalize(),
+            box.getSize(V()).length() * 1.7,
+          );
+        cam.lookAt(p);
+        let target = new T.WebGLRenderTarget(160, 160, {
+            colorSpace: T.SRGBColorSpace,
+          }),
+          pixels = new Uint8Array(160 * 160 * 4);
+        R.setRenderTarget(target);
+        R.render(scene, cam);
+        R.readRenderTargetPixels(target, 0, 0, 160, 160, pixels);
+        R.setRenderTarget(null);
+        $("thumb")
+          .getContext("2d")
+          .putImageData(
+            new ImageData(new Uint8ClampedArray(pixels.buffer), 160),
+            0,
+            0,
+          );
+        target.dispose();
+        scene.children.forEach((x) => x.material?.dispose());
+      }
+      pick = (o) => {
+        if (!o) return;
+        clear();
+        side.hidden = true;
+        flags[4] = false;
+        chosen = o;
+        let s = o.s || o,
+          f = o.flow || (o.level && o);
+        if (f) {
+          panel(
+            card,
+            route(f),
+            "<small>" +
+              levels[f.level] +
+              "</small><p>" +
+              f.grade +
+              " · " +
+              tr("搬運|Carrying") +
+              " " +
+              f.c +
+              "</p>" +
+              [f.a, f.b].map((i) => row(I[i].title, I[i], "chip")).join(""),
+          );
+          fly(
+            o.p || I[f.a].p.clone().lerp(I[f.b].p, 0.5),
+            o.p
+              ? V(1.6, 2.5, 3.2)
+              : V(2.75, 5.3, 6.2).multiplyScalar(
+                  1 + I[f.a].p.distanceTo(I[f.b].p) / 7,
+                ),
+            true,
+          );
+          return;
+        }
+        fly(o.p, o.s ? V(1.6, 2.5, 3.2) : V(2.75, 5.3, 6.2), true);
+        if (o.bio) {
+          panel(card, o.name, "<p>" + o.bio + "</p>" + row(s.title, s));
+          return;
+        }
+        if (o.model) {
+          panel(
+            card,
+            o.name,
+            '<canvas width=160 height=160 style="transform:scaleY(-1)" id=thumb></canvas><p>' +
+              o.desc +
+              "</p>" +
+              o.facts
+                .map(
+                  (x) =>
+                    "<span class=num>" +
+                    x.replace(/\d+/, "<b>$&</b>") +
+                    "</span>",
+                )
+                .join("") +
+              "<p>" +
+              [1, 2, 4]
+                .map(
+                  (y) =>
+                    '<span style="opacity:' +
+                    (o.year === y ? 1 : 0.4) +
+                    '">' +
+                    tr("第 |Year ") +
+                    (y === 2 ? "2–3" : y) +
+                    tr(" 年| ") +
+                    "</span>",
+                )
+                .join(" → ") +
+              "</p>" +
+              row("← " + s.title, s),
+          );
+          thumbnail(o);
+          return;
+        }
+        panel(
+          card,
+          "<em>" + pad(s.i + 1) + "</em> " + s.title,
+          "<p>" +
+            s.items[0].desc +
+            "</p>" +
+            (s.teacher ? row("♙ " + s.teacher.name, s.teacher, "chip") : "") +
+            s.items.map((x, i) => row(circle[i] + "　" + x.name, x)).join("") +
+            "<p>" +
+            tr("協作關係|Connections") +
+            "</p>" +
+            related(s)
+              .map((f) => row(route(f), f, "chip"))
+              .join(""),
+        );
+        s.items.forEach((x, i) => {
+          let a = x.p.clone().add(V(0, i ? 0.68 : 1.48, 0)),
+            b = a.clone().add(V(0, 0.55, 0)),
+            line = new T.Line(
+              new T.BufferGeometry().setFromPoints([a, b]),
+              new T.LineBasicMaterial({
+                color: coral,
+                depthTest: false,
+                transparent: true,
+              }),
+            );
+          S.add(line);
+          pins.push(line, label(circle[i], b, x, "pin"));
+        });
+      };
+      let ray = new T.Raycaster(),
+        down;
+      window.addEventListener(
+        "pointerdown",
+        (e) => {
+          flight = null;
+          down = e.isPrimary ? [e.clientX, e.clientY] : null;
+        },
+        true,
+      );
+      R.domElement.addEventListener("pointerup", (e) => {
+        if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6)
+          return;
+        ray.setFromCamera(
+          new T.Vector2(
+            (e.clientX / innerWidth) * 2 - 1,
+            1 - (e.clientY / innerHeight) * 2,
+          ),
+          K,
+        );
+        for (let h of ray.intersectObjects(hits, false)) {
+          if (!h.object.visible) continue;
+          let d = h.object.userData,
+            obj = d.obj || d.list?.[h.instanceId]?.obj;
+          if (obj) {
+            pick(obj);
+            return;
+          }
+        }
+      });
+      window.onkeydown = (e) => {
+        if (e.key === "Escape") {
+          clear();
+          side.hidden = log.hidden = true;
+          flags[5] = false;
+        }
+        if (e.target.matches("input,select") || !e.key.startsWith("Arrow"))
+          return;
+        let v = new T.Spherical().setFromVector3(
+          K.position.clone().sub(O.target),
+        );
+        v.theta +=
+          e.key === "ArrowLeft" ? -0.12 : e.key === "ArrowRight" ? 0.12 : 0;
+        v.phi += e.key === "ArrowUp" ? -0.1 : e.key === "ArrowDown" ? 0.1 : 0;
+        K.position.setFromSpherical(v).add(O.target);
+        flight = null;
+        dirty = true;
+      };
+      let showLog = () => {};
+      for (let j = 0; j < 10; j++)
+        $("h" + j).onclick = () => {
+          if (j < 4) min = [360, 720, 1080, 1260][j];
+          else {
+            let k = j - 4;
+            flags[k] = !flags[k];
+            paused = flags[3];
+            if (k === 4) {
+              clear();
+              fly(center, flags[k] ? V(0.01, 42, 6) : home());
+            }
+            if (k === 5) {
+              side.hidden = true;
+              log.hidden = !flags[k];
+              if (flags[k]) showLog();
+            }
+          }
+          dirty = true;
+        };
+      let last = "",
+        lastObj;
+      update.push(() => {
+        if (flight) {
+          let { a, b, c, t, start } = flight,
+            x = motion.matches
+              ? 1
+              : Math.min(1, (performance.now() - start) / 800),
+            f = x < 0.5 ? 4 * x ** 3 : 1 - 4 * (1 - x) ** 3;
+          K.position.lerpVectors(a, c, f);
+          O.target.lerpVectors(b, t, f);
+          K.lookAt(O.target);
+          if (x === 1) {
+            flight = null;
+            O.minPolarAngle = flags[4] ? 0 : (25 * P) / 180;
+          }
+        }
+        $("clock").textContent = pad(min / 60) + ":" + pad(min % 60);
+        flags.forEach((v, i) => $("h" + (4 + i)).classList.toggle("on", v));
+        let active = DATA.dayCycle.filter((x) => x[0] <= min).at(-1)[1],
+          s = chosen?.s || chosen;
+        if (last !== active || lastObj !== chosen) {
+          last = active;
+          lastObj = chosen;
+          for (let x of I) {
+            x.tag.element.classList.toggle("on", s === x);
+            x.tag.element.style.opacity = s && s !== x ? 0.54 : 1;
+          }
+          for (let [, m, list] of batches) {
+            list.forEach(({ color, obj }, i) => {
+              if (!obj?.model) return;
+              let c = C(color);
+              if (active.split(" ").includes(obj.id))
+                c.lerp(C("#fcea8b"), 0.22);
+              if (obj === chosen || obj.s === chosen) c.lerp(C(coral), 0.22);
+              m.setColorAt(i, c);
+            });
+            m.instanceColor.needsUpdate = true;
+          }
+        }
+      });
+      function path(a, b) {
+        let q = new Set(graph.keys()),
+          dist = new Map([[a, 0]]),
+          prev = new Map();
+        while (q.size) {
+          let x = [...q].sort(
+            (a, b) => (dist.get(a) ?? Infinity) - (dist.get(b) ?? Infinity),
+          )[0];
+          q.delete(x);
+          if (x === b) break;
+          for (let y of graph.get(x)) {
+            let v = dist.get(x) + x.distanceTo(y);
+            if (v < (dist.get(y) ?? Infinity)) {
+              prev.set(y, x);
+              dist.set(y, v);
+            }
+          }
+        }
+        let p = [b];
+        while (b !== a) p.unshift((b = prev.get(b)));
+        return p;
+      }
+      let people = [],
+        events = [],
+        filter = "",
+        feed;
+      function event(w, i) {
+        events.unshift({
+          f: w.flow,
+          str:
+            pad(min / 60) +
+            ":" +
+            pad(min % 60) +
+            "　" +
+            w.flow.grade +
+            " · " +
+            [tr("出發|Depart"), tr("到站|Arrive"), tr("交接|Handoff")][i] +
+            " " +
+            w.flow.c +
+            " · " +
+            I[w.dir === 1 ? w.flow.b : w.flow.a].title,
+        });
+        events.length = Math.min(events.length, 90);
+        feed?.();
+      }
+      showLog = () => {
+        panel(
+          log,
+          '<span style="color:#418855">● LIVE</span> ' +
+            tr("城市日誌|City log"),
+          '<select id=filter><option value="">' +
+            tr("全部路線|All links") +
+            "</option>" +
+            F.map(
+              (f, i) => '<option value="' + i + '">' + route(f) + "</option>",
+            ).join("") +
+            "</select><div id=feed></div>",
+        );
+        $("filter").value = filter;
+        $("filter").onchange = (e) => {
+          filter = e.target.value;
+          feed();
+        };
+        feed = () => {
+          if (!log.hidden)
+            $("feed").innerHTML =
+              events
+                .filter((x) => !filter || x.f === F[filter])
+                .slice(0, 18)
+                .map((x) => "<p>" + x.str + "</p>")
+                .join("") || tr("等待下一班…|Waiting for arrivals…");
+        };
+        feed();
+        log.querySelector(".close").onclick = () => {
+          flags[5] = false;
+          log.hidden = true;
+          dirty = true;
+        };
+      };
+      for (let [i, f] of F.entries()) {
+        let pts = path(I[f.a].nodes[3], I[f.b].nodes[3]),
+          curve = (f.curve = new T.CurvePath());
+        for (let j = 1; j < pts.length; j++)
+          curve.add(new T.LineCurve3(pts[j - 1], pts[j]));
+        let length = (f.length = curve.getLength()),
+          mat = new T.ShaderMaterial({
+            transparent: true,
+            opacity: 0.82,
+            uniforms: {
+              time: uniforms.time,
+              style: { value: 0 },
+              len: { value: length },
+            },
+            vertexShader:
+              "varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
+            fragmentShader:
+              "varying vec2 v;uniform float time,style,len;void main(){float u=v.x*len*5.-time*1.4;if(fract(u)>style)discard;gl_FragColor=vec4(.93,.31,.14,.82);}",
+          });
+        let line = (f.line = mesh(
+          new T.TubeGeometry(curve, Math.ceil(length * 10), 0.035, 6),
+          mat,
+        ));
+        line.position.y = 0.056;
+        line.userData.obj = f;
+        hits.push(line);
+        let badge = new T.SpriteMaterial({
+          map: texture((c) => {
+            c.fillStyle = "white";
+            c.strokeStyle = coral;
+            c.lineWidth = 8;
+            c.beginPath();
+            c.arc(64, 64, 58, 0, P * 2);
+            c.fill();
+            c.stroke();
+            c.fillStyle = ink;
+            c.font = "bold 66px system-ui";
+            c.textAlign = "center";
+            c.fillText(["◫", "▣", "✎", "◎", "♕", "◇", "◉", "▤"][i], 64, 87);
+          }, 128),
+          depthWrite: false,
+        });
+        for (let j = 0; j < Math.min(14, 4 + Math.floor(length / 3)); j++) {
+          let w = {
+            flow: f,
+            phase: random(),
+            p: V(),
+            dir: j % 2 ? -1 : 1,
+            d: random() * length,
+            speed: (i === 1 ? 0.62 : 0.32) + random() * 0.08,
+            wait: 0,
+            color: palette[i % 5],
+            badge: new T.Sprite(badge),
+          };
+          w.bubble = label(tr("正在搬 |Carrying ") + f.c, V(), w);
+          S.add(w.badge);
+          people.push(w);
+        }
+      }
+      for (let [i, n, special] of DATA.teachers) {
+        let s = I[i],
+          w = (s.teacher = {
+            name: en ? "Prof. " + tr(n) : tr(n) + "老師",
+            bio:
+              tr("你好，我是|Hello, I’m ") +
+              tr(n) +
+              tr("，專長是|. I specialize in ") +
+              tr(special) +
+              tr("。來和我一起探索|. Join me for ") +
+              s.items[0].name +
+              "。",
+            s,
+            p: s.p.clone().add(V(-0.68, 0.03, 0.88)),
+            color: teal,
+            phase: 0,
+          });
+        w.label = label(w.name, w.p.clone().add(V(0, 0.81, 0)), w, "teacher");
+        people.push(w);
+      }
+      let dyn = {},
+        matrix = new T.Matrix4(),
+        root = new T.Matrix4();
+      for (let [k, g] of Object.entries({
+        limb: new T.CapsuleGeometry(0.5, 0.7, 2, 6),
+        head: geos.s,
+        hair: geos.d,
+        box: geos.b,
+        hat: geos.k,
+        wheel: geos.t,
+        shadow: new T.CircleGeometry(0.5, 12).rotateX(-P / 2),
+      })) {
+        let m = (dyn[k] = new T.InstancedMesh(
+          g,
+          k === "shadow"
+            ? new T.MeshBasicMaterial({
+                transparent: true,
+                opacity: 0.22,
+                color: 0,
+              })
+            : solid,
+          people.length * 12,
+        ));
+        m.instanceMatrix.setUsage(T.DynamicDrawUsage);
+        m.frustumCulled = false;
+        m.userData.list = [];
+        S.add(m);
+        if (k !== "shadow") hits.push(m);
+      }
+      function part(w, k, c, x, y, z, a, b = a, d = a, rx = 0, ry = 0) {
+        let m = dyn[k],
+          j = m.count++;
+        matrix
+          .makeRotationFromEuler(new T.Euler(rx, ry, 0))
+          .scale(V(a, b, d))
+          .setPosition(x, y, z)
+          .premultiply(root);
+        m.setMatrixAt(j, matrix);
+        m.setColorAt(j, C(c));
+        m.userData.list[j] = { obj: w };
+      }
+      update.push((dt) => {
+        let s = chosen?.s || chosen,
+          dist = O.getDistance();
+        for (let f of F) {
+          f.line.visible =
+            flags[2] ||
+            chosen === f ||
+            chosen?.flow === f ||
+            s === I[f.a] ||
+            s === I[f.b];
+          f.line.material.uniforms.style.value = motion.matches
+            ? 0.6
+            : { official: 1, thematic: 0.6, pending: 0.3 }[f.level];
+        }
+        legend.hidden = !F.some((f) => f.line.visible);
+        for (let m of Object.values(dyn)) m.count = 0;
+        for (let w of people) {
+          let f = w.flow,
+            angle = 0,
+            bob = 0,
+            step = 0,
+            size = f ? T.MathUtils.clamp(dist / 20, 1, 1.45) : 1.55;
+          if (f) {
+            if (w.wait > 0) {
+              w.wait -= dt;
+              if (w.wait <= 0) {
+                event(w, 2);
+                w.dir *= -1;
+                event(w, 0);
+              }
+            } else {
+              w.d += dt * w.dir * w.speed;
+              if (w.d >= f.length || w.d <= 0) {
+                w.d = T.MathUtils.clamp(w.d, 0, f.length);
+                w.wait = 1.4;
+                event(w, 1);
+              }
+              step = sin(time * 9 + w.phase * 20);
+              bob = Math.abs(step) * 0.012;
+            }
+            let t = w.d / f.length,
+              v = f.curve.getTangent(t).multiplyScalar(w.dir);
+            angle = Math.atan2(v.x, v.z);
+            w.p
+              .copy(f.curve.getPoint(t))
+              .add(V(v.z * 0.065, 0.04, -v.x * 0.065));
+            w.badge.visible = flags[1] && dist < 16;
+            w.badge.scale.setScalar(0.17);
+            w.badge.position.copy(w.p).y += 0.5;
+            w.bubble.visible = flags[0] && dist < 14;
+            w.bubble.position.copy(w.p).y += 0.72;
+          }
+          root
+            .makeRotationY(angle)
+            .scale(V(size, size, size))
+            .setPosition(w.p.x, w.p.y + bob, w.p.z);
+          let skin = "#fac29c",
+            hair = f ? "#50362d" : "#41394b";
+          part(w, "shadow", ink, 0, 0.004 - bob, 0, 0.19, 1, 0.14);
+          part(w, "limb", w.color, 0, 0.153, 0, 0.108, 0.09, 0.1);
+          part(w, "head", skin, 0, 0.281, 0, 0.157);
+          part(w, "hair", hair, 0, 0.286, -0.009, 0.173);
+          for (let j of [-1, 1]) {
+            part(w, "head", ink, j * 0.031, 0.278, 0.073, 0.014);
+            part(
+              w,
+              "limb",
+              ink,
+              j * 0.029,
+              0.061,
+              j * step * 0.025,
+              0.036,
+              0.062,
+              0.036,
+              j * step * 0.55,
+            );
+            part(
+              w,
+              "limb",
+              skin,
+              j * 0.067,
+              0.152,
+              -j * step * 0.022,
+              0.029,
+              0.057,
+              0.029,
+              -j * step * 0.45,
+            );
+          }
+          if (!f) {
+            part(w, "box", cream, 0, 0.15, 0.055, 0.047, 0.06, 0.01);
+            for (let j of [-1, 1])
+              part(w, "wheel", ink, j * 0.033, 0.28, 0.079, 0.059, 0.059, 0.06);
+          } else {
+            let i = F.indexOf(f);
+            if (i % 3 === 0) part(w, "hair", gold, 0, 0.316, 0, 0.19);
+            if (i === 6) part(w, "hat", brown, 0, 0.38, 0, 0.24, 0.09, 0.24);
+            if (i === 1)
+              for (let j of [-1, 1])
+                part(
+                  w,
+                  "wheel",
+                  ink,
+                  0,
+                  0.067,
+                  j * 0.12,
+                  0.14,
+                  0.14,
+                  0.14,
+                  0,
+                  P / 2,
+                );
+            if (flags[1])
+              part(w, "box", cream, 0, 0.159, 0.09, 0.11, 0.08, 0.07);
+          }
+        }
+        for (let m of Object.values(dyn)) {
+          m.instanceMatrix.needsUpdate = true;
+          if (m.instanceColor) m.instanceColor.needsUpdate = true;
+          m.boundingSphere = null;
+        }
+      });
+      document.documentElement.lang = en ? "en" : "zh-Hant";
+      div(
+        "mobile",
+        `<style>
+@media(max-width:800px){
+#brand{top:12px;left:12px;padding:10px}#brand strong{font-size:18px}#brand i{width:36px;font-size:24px;line-height:36px}
+#nav{top:86px;left:12px;display:grid}#nav button{padding:5px;font-size:12px}
+#toggle{display:block;right:12px;top:14px;padding:10px 15px}
+#hud{display:grid;grid-template-columns:repeat(2,1fr);top:70px;bottom:auto;right:12px;left:auto;transform:none;padding:7px;max-height:70dvh;overflow:auto}#clock{grid-column:span 2;text-align:center;font-size:20px;padding:5px}#hud button:nth-child(6){margin:0}
+#hud:not(.open){display:none}#side,#card,#log{top:auto;bottom:0;left:0;width:100%;height:52dvh;max-height:100dvh;border-radius:24px 24px 0 0;padding:0 20px 32px}#card{height:34dvh}
+.handle{display:block;position:sticky;top:0;height:26px;touch-action:none;background:linear-gradient(#bbb6ae,#bbb6ae) center/48px 5px no-repeat}
+.tag{font-size:10px;padding:4px 6px;min-height:22px}.pin{font-size:15px}#legend{bottom:36dvh}
+}</style><button id=toggle data-en="◷ Time">◷ 時間</button>`,
+      );
+      if (en) $("toggle").textContent = $("toggle").dataset.en;
+      $("toggle").onclick = () => hud.classList.toggle("open");
+      for (let d of [side, log, card])
+        d.addEventListener("pointerdown", (e) => {
+          if (!e.target.matches(".handle")) return;
+          let h = d.offsetHeight,
+            y = e.clientY;
+          e.target.setPointerCapture(e.pointerId);
+          e.target.onpointermove = (a) =>
+            (d.style.height =
+              T.MathUtils.clamp(h + y - a.clientY, 150, innerHeight) + "px");
+          e.target.onpointerup = () => (e.target.onpointermove = null);
+        });
+      function avoid() {
+        let boxes = [
+          card,
+          side,
+          log,
+          hud,
+          $("brand"),
+          $("nav"),
+          $("toggle"),
+          legend,
+        ]
+          .map((d) => d.getBoundingClientRect())
+          .filter((b) => b.width);
+        for (let { o, e, obj } of tags
+          .filter((t) => t.o.visible)
+          .sort((a, b) => score(b) - score(a))) {
+          let p = o.position.clone().project(K),
+            x = ((p.x + 1) * innerWidth) / 2,
+            y = ((1 - p.y) * innerHeight) / 2;
+          if (!e.dataset.full) e.dataset.full = e.innerHTML;
+          let margin = e.style.visibility === "hidden" ? 8 : 1,
+            ok = false;
+          for (let str of [
+            e.dataset.full,
+            ...(obj.nodes ? ["<b>" + pad(obj.i + 1) + "</b>"] : []),
+          ]) {
+            if (e.innerHTML !== str) e.innerHTML = str;
+            let w = e.offsetWidth / 2,
+              h = e.offsetHeight / 2;
+            if (
+              p.z < 1 &&
+              x > w &&
+              x < innerWidth - w &&
+              y > h &&
+              y < innerHeight - h &&
+              !boxes.some(
+                (b) =>
+                  x + w + margin > b.left &&
+                  x - w - margin < b.right &&
+                  y + h + margin > b.top &&
+                  y - h - margin < b.bottom,
+              )
+            ) {
+              boxes.push({
+                left: x - w,
+                right: x + w,
+                top: y - h,
+                bottom: y + h,
+              });
+              ok = true;
+              break;
+            }
+          }
+          e.style.visibility = ok ? "visible" : "hidden";
+        }
+        function score(t) {
+          return t.obj === chosen
+            ? 5
+            : t.obj.model
+              ? 4
+              : t.obj.bio
+                ? 3
+                : t.obj.nodes
+                  ? 2
+                  : 1;
+        }
+      }
+      try {
+        if (!localStorage.seen) {
+          help();
+          localStorage.seen = 1;
+        }
+      } catch {
+        help();
+      }
+      let api = "/api/visits";
+      stats = async () => {
+        panel(card, tr("參訪紀錄|Visits"), "<div id=report>…</div>");
+        let report = $("report");
+        try {
+          let r = await fetch(api, { cache: "no-store" }),
+            data = await r.json();
+          if (!r.ok) throw Error();
+          report.innerHTML =
+            "<small>" +
+            tr("總造訪 · 不重複瀏覽器 · 平均秒數|VISITS · BROWSERS · AVG SEC") +
+            "</small>" +
+            data.total
+              .map((x) => "<span class=num><b>" + Number(x) + "</b></span>")
+              .join("") +
+            "<p>" +
+            tr("台北日期　造訪 / 不重複 / 秒|Taipei · Visits / Unique / Sec") +
+            "</p>" +
+            data.days
+              .map(
+                ([date, ...a]) => "<p>" + date + "　" + a.join(" / ") + "</p>",
+              )
+              .join("");
+        } catch {
+          report.textContent = tr(
+            "尚未連上統計服務，請確認 Upstash 設定。|Stats unavailable. Check the Upstash connection.",
+          );
+        }
+      };
+      if (location.protocol.startsWith("http") && crypto.randomUUID) {
+        let visitor = crypto.randomUUID(),
+          session = crypto.randomUUID(),
+          start = document.hidden ? 0 : Date.now(),
+          ms = 0;
+        try {
+          visitor = localStorage.aquariusId || visitor;
+          localStorage.aquariusId = visitor;
+        } catch {}
+        function ping() {
+          let now = Date.now();
+          if (start) ms += now - start;
+          start = document.hidden ? 0 : now;
+          fetch(api, {
+            method: "POST",
+            keepalive: true,
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              visitor,
+              session,
+              seconds: Math.floor(ms / 1000),
+            }),
+          }).catch(() => {});
+        }
+        if (start) ping();
+        setInterval(() => {
+          if (!document.hidden) ping();
+        }, 15000);
+        document.addEventListener("visibilitychange", ping);
+        addEventListener("pagehide", ping);
+      }
+      motion.onchange = () => (dirty = true);
+      let prev = 0;
+      function frame(now) {
+        let dt = Math.min(0.08, (now - prev) / 1000);
+        prev = now;
+        if (paused || motion.matches) dt = 0;
+        if (dt) {
+          min = (min + dt * 10) % 1440;
+          time += dt;
+          dirty = true;
+        }
+        O.update();
+        if (dirty || flight) {
+          light();
+          for (let fn of update) fn(dt);
+          sky.position.copy(K.position);
+          R.render(S, K);
+          L.render(S, K);
+          if (typeof avoid === "function") avoid();
+          dirty = false;
+        }
+        requestAnimationFrame(frame);
+      }
+      frame(0);
+      $("load").remove();
+    } catch (e) {
+      $("load").textContent = "WebGL / CDN 初始化失敗 · " + e.message;
+      console.error(e);
+    }
+  </script>
+</html>
