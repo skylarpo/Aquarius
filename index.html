@@ -335,6 +335,8 @@
       document.body.append(R.domElement, L.domElement);
       L.domElement.style.cssText = "position:fixed;inset:0;pointer-events:none";
       Object.assign(R.shadowMap, { enabled: true, type: T.PCFSoftShadowMap });
+      R.shadowMap.autoUpdate = false;
+      R.shadowMap.needsUpdate = true;
       R.outputColorSpace = T.SRGBColorSpace;
       R.toneMapping = T.ACESFilmicToneMapping;
       Object.assign(O, {
@@ -356,6 +358,7 @@
         K.aspect = innerWidth / innerHeight;
         K.updateProjectionMatrix();
         O.enablePan = mobile() || navigator.maxTouchPoints > 0;
+        R.shadowMap.needsUpdate = true;
         R.setPixelRatio(Math.min(devicePixelRatio, mobile() ? 1.4 : 1.75));
         for (let r of [R, L]) r.setSize(innerWidth, innerHeight);
         dirty = true;
@@ -445,6 +448,10 @@ gl_FragColor=vec4(c,1.);
           az = P * (0.15 + 0.7 * t),
           el = 0.35 + sin(t * P) * 0.75,
           d = V(cos(az) * cos(el), sin(el), 0.55 * cos(el) + 0.35).normalize();
+        if (sun.userData.angle !== az) {
+          sun.userData.angle = az;
+          R.shadowMap.needsUpdate = true;
+        }
         sun.position.copy(center).addScaledVector(d, 40);
         sun.color.copy(col(3));
         sun.intensity = num(4);
@@ -975,7 +982,7 @@ gl_FragColor=vec4(c,1.);
           );
       let cloud = batch(clouds, std("white"));
       update.push(() => {
-        cloud.position.x = (time * 0.22) % 108;
+        cloud.position.x = ((time * 0.22 + 54) % 108) - 54;
         for (let [k, m] of batches)
           if (k.startsWith("_")) m.visible = O.getDistance() < 26;
       });
@@ -1057,7 +1064,9 @@ gl_FragColor=vec4(c,1.);
           '<button class="' +
           cls +
           '" data-id="' +
-          (buttons.push(obj) - 1) +
+          (buttons.includes(obj)
+            ? buttons.indexOf(obj)
+            : buttons.push(obj) - 1) +
           '">' +
           t +
           "</button>"
@@ -1104,7 +1113,11 @@ gl_FragColor=vec4(c,1.);
       function clear() {
         chosen = null;
         card.hidden = true;
-        for (let o of pins) S.remove(o);
+        for (let o of pins) {
+          S.remove(o);
+          o.material?.dispose();
+          o.geometry?.dispose();
+        }
         pins = [];
         tags = tags.filter((t) => t.o.parent);
         dirty = true;
@@ -1174,8 +1187,10 @@ gl_FragColor=vec4(c,1.);
         };
         search();
       }
-      $("list").onclick = () =>
-        side.hidden ? listing() : (side.hidden = true);
+      $("list").onclick = () => (
+        (dirty = true),
+        side.hidden ? listing() : (side.hidden = true)
+      );
       $("all").onclick = () => {
         clear();
         side.hidden = log.hidden = true;
@@ -1248,6 +1263,7 @@ gl_FragColor=vec4(c,1.);
         clear();
         side.hidden = true;
         flags[4] = false;
+        O.minPolarAngle = (25 * P) / 180;
         chosen = o;
         let s = o.s || o,
           f = o.flow || (o.level && o);
@@ -1278,6 +1294,14 @@ gl_FragColor=vec4(c,1.);
           return;
         }
         fly(o.p, o.s ? V(1.6, 2.5, 3.2) : V(2.75, 5.3, 6.2), true);
+        if (o.activity) {
+          panel(
+            card,
+            o.grade,
+            "<p>" + o.activity.desc + "</p>" + row(o.activity.name, o.activity),
+          );
+          return;
+        }
         if (o.bio) {
           panel(card, o.name, "<p>" + o.bio + "</p>" + row(s.title, s));
           return;
@@ -1613,6 +1637,18 @@ gl_FragColor=vec4(c,1.);
         w.label = label(w.name, w.p.clone().add(V(0, 0.81, 0)), w, "teacher");
         people.push(w);
       }
+      for (let s of I) {
+        let item = s.items[0],
+          grade = F[s.i % 5].grade;
+        people.push({
+          s,
+          activity: item,
+          grade,
+          p: s.p.clone().add(V(0.44, 0.02, 0.85)),
+          phase: random(),
+          color: palette[s.i % 5],
+        });
+      }
       let dyn = {},
         matrix = new T.Matrix4(),
         root = new T.Matrix4();
@@ -1706,6 +1742,12 @@ gl_FragColor=vec4(c,1.);
             w.bubble.visible = flags[0] && dist < 14;
             w.bubble.position.copy(w.p).y += 0.72;
           }
+          if (w.activity) {
+            size = 1.04;
+            angle = -0.65;
+            step = sin(time * 4 + w.phase * 5);
+            bob = w.s.i === 6 ? Math.abs(step) * 0.12 : 0;
+          }
           root
             .makeRotationY(angle)
             .scale(V(size, size, size))
@@ -1743,7 +1785,25 @@ gl_FragColor=vec4(c,1.);
               -j * step * 0.45,
             );
           }
-          if (!f) {
+          if (w.activity) {
+            if (w.s.i === 6) {
+              part(w, "box", gold, 0, 0.43, 0.09, 0.03, 0.2, 0.03);
+              part(w, "head", gold, 0, 0.54, 0.09, 0.15);
+            } else if (w.s.i === 7)
+              part(
+                w,
+                "head",
+                coral,
+                0.12,
+                0.08 + Math.abs(step) * 0.1,
+                0.06,
+                0.13,
+              );
+            else {
+              part(w, "box", ink, 0, 0.16, 0.12, 0.18, 0.018, 0.1);
+              part(w, "box", teal, 0, 0.22, 0.16, 0.18, 0.12, 0.016);
+            }
+          } else if (!f) {
             part(w, "box", cream, 0, 0.15, 0.055, 0.047, 0.06, 0.01);
             for (let j of [-1, 1])
               part(w, "wheel", ink, j * 0.033, 0.28, 0.079, 0.059, 0.059, 0.06);
@@ -1776,6 +1836,67 @@ gl_FragColor=vec4(c,1.);
           m.boundingSphere = null;
         }
       });
+      const haloMap = texture((c) => {
+        let g = c.createRadialGradient(64, 64, 0, 64, 64, 64);
+        g.addColorStop(0, "#ffda88");
+        g.addColorStop(1, "#ffbb4400");
+        c.fillStyle = g;
+        c.fillRect(0, 0, 128, 128);
+      }, 128);
+      const haloMat = new T.MeshBasicMaterial({
+          map: haloMap,
+          transparent: true,
+          depthWrite: false,
+          blending: T.AdditiveBlending,
+        }),
+        halo = [];
+      for (let s of I) {
+        for (let i = 1; i < 12; i += 2) {
+          let p = s.nodes[i];
+          halo.push(
+            new T.PlaneGeometry(0.81, 0.81)
+              .rotateX(-P / 2)
+              .translate(p.x, 0.685, p.z),
+          );
+        }
+      }
+      for (let [, m, list] of batches)
+        for (let part of list)
+          if (part.kind === "g") {
+            let p = V().setFromMatrixPosition(part.m);
+            halo.push(
+              new T.PlaneGeometry(0.56, 0.54).translate(p.x, p.y, p.z + 0.03),
+            );
+          }
+      batch(halo, haloMat);
+      let ridges = [];
+      for (let j = 0; j < 3; j++) {
+        let g = new T.CylinderGeometry(
+            55 + j * 10,
+            55 + j * 10,
+            1,
+            120,
+            1,
+            true,
+          ),
+          a = g.attributes.position;
+        for (let i = 0; i < a.count; i++)
+          a.setY(
+            i,
+            a.getY(i) < 0
+              ? -2
+              : 6 + j * 3 + noise.noise(a.getX(i) * 0.08, a.getZ(i) * 0.08) * 4,
+          );
+        ridges.push(mesh(g, new T.MeshBasicMaterial({ side: T.BackSide })));
+      }
+      update.push(() => {
+        haloMat.opacity = uniforms.uNight.value * 0.91;
+        ridges.forEach((o, j) =>
+          o.material.color
+            .copy(C("#567270"))
+            .lerp(S.fog.color, 0.36 + j * 0.23),
+        );
+      });
       document.documentElement.lang = en ? "en" : "zh-Hant";
       div(
         "mobile",
@@ -1791,7 +1912,10 @@ gl_FragColor=vec4(c,1.);
 }</style><button id=toggle data-en="◷ Time">◷ 時間</button>`,
       );
       if (en) $("toggle").textContent = $("toggle").dataset.en;
-      $("toggle").onclick = () => hud.classList.toggle("open");
+      $("toggle").onclick = () => (
+        (dirty = true),
+        hud.classList.toggle("open")
+      );
       for (let d of [side, log, card])
         d.addEventListener("pointerdown", (e) => {
           if (!e.target.matches(".handle")) return;
@@ -1822,6 +1946,7 @@ gl_FragColor=vec4(c,1.);
           let p = o.position.clone().project(K),
             x = ((p.x + 1) * innerWidth) / 2,
             y = ((1 - p.y) * innerHeight) / 2;
+          e.style.marginTop = "0px";
           if (!e.dataset.full) e.dataset.full = e.innerHTML;
           let margin = e.style.visibility === "hidden" ? 8 : 1,
             ok = false;
@@ -1832,29 +1957,36 @@ gl_FragColor=vec4(c,1.);
             if (e.innerHTML !== str) e.innerHTML = str;
             let w = e.offsetWidth / 2,
               h = e.offsetHeight / 2;
-            if (
-              p.z < 1 &&
-              x > w &&
-              x < innerWidth - w &&
-              y > h &&
-              y < innerHeight - h &&
-              !boxes.some(
-                (b) =>
-                  x + w + margin > b.left &&
-                  x - w - margin < b.right &&
-                  y + h + margin > b.top &&
-                  y - h - margin < b.bottom,
-              )
-            ) {
-              boxes.push({
-                left: x - w,
-                right: x + w,
-                top: y - h,
-                bottom: y + h,
-              });
-              ok = true;
-              break;
+            for (let dy of obj.nodes ? [0, 24, -24] : [0]) {
+              let oldY = y;
+              y += dy;
+              if (
+                p.z < 1 &&
+                x > w &&
+                x < innerWidth - w &&
+                y > h &&
+                y < innerHeight - h &&
+                !boxes.some(
+                  (b) =>
+                    x + w + margin > b.left &&
+                    x - w - margin < b.right &&
+                    y + h + margin > b.top &&
+                    y - h - margin < b.bottom,
+                )
+              ) {
+                boxes.push({
+                  left: x - w,
+                  right: x + w,
+                  top: y - h,
+                  bottom: y + h,
+                });
+                e.style.marginTop = dy + "px";
+                ok = true;
+                break;
+              }
+              y = oldY;
             }
+            if (ok) break;
           }
           e.style.visibility = ok ? "visible" : "hidden";
         }
@@ -1878,7 +2010,8 @@ gl_FragColor=vec4(c,1.);
       } catch {
         help();
       }
-      let api = "/api/visits";
+      let api = "/api/visits",
+        tracking = true;
       stats = async () => {
         panel(card, tr("參訪紀錄|Visits"), "<div id=report>…</div>");
         let report = $("report");
@@ -1917,6 +2050,7 @@ gl_FragColor=vec4(c,1.);
           localStorage.aquariusId = visitor;
         } catch {}
         function ping() {
+          if (!tracking) return;
           let now = Date.now();
           if (start) ms += now - start;
           start = document.hidden ? 0 : now;
@@ -1929,7 +2063,11 @@ gl_FragColor=vec4(c,1.);
               session,
               seconds: Math.floor(ms / 1000),
             }),
-          }).catch(() => {});
+          })
+            .then((r) => {
+              if (r.status === 503 || r.status === 404) tracking = false;
+            })
+            .catch(() => {});
         }
         if (start) ping();
         setInterval(() => {
