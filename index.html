@@ -186,6 +186,37 @@ let active=DATA.dayCycle.filter(x=>x[0]<=min).at(-1)[1],s=chosen?.s||chosen
 if(last!==active||lastObj!==chosen){last=active;lastObj=chosen
 for(let x of I){x.tag.element.classList.toggle('on',s===x);x.tag.element.style.opacity=s&&s!==x?.54:1}
 for(let [,m,list] of batches){list.forEach(({color,obj},i)=>{if(!obj?.model)return;let c=C(color);if(active.split(' ').includes(obj.id))c.lerp(C('#fcea8b'),.22);if(obj===chosen||obj.s===chosen)c.lerp(C(coral),.22);m.setColorAt(i,c)});m.instanceColor.needsUpdate=true}}})
+function path(a,b){let q=new Set(graph.keys()),dist=new Map([[a,0]]),prev=new Map
+while(q.size){let x=[...q].sort((a,b)=>(dist.get(a)??Infinity)-(dist.get(b)??Infinity))[0];q.delete(x);if(x===b)break;for(let y of graph.get(x)){let v=dist.get(x)+x.distanceTo(y);if(v<(dist.get(y)??Infinity)){prev.set(y,x);dist.set(y,v)}}}
+let p=[b];while(b!==a)p.unshift(b=prev.get(b));return p}
+let people=[],events=[],filter='',feed
+function event(w,i){events.unshift({f:w.flow,str:pad(min/60)+':'+pad(min%60)+'　'+w.flow.grade+' · '+[tr('出發|Depart'),tr('到站|Arrive'),tr('交接|Handoff')][i]+' '+w.flow.c+' · '+I[w.dir===1?w.flow.b:w.flow.a].title});events.length=Math.min(events.length,90);feed?.()}
+showLog=()=>{panel(log,'<span style="color:#418855">● LIVE</span> '+tr('城市日誌|City log'),'<select id=filter><option value="">'+tr('全部路線|All links')+'</option>'+F.map((f,i)=>'<option value="'+i+'">'+route(f)+'</option>').join('')+'</select><div id=feed></div>');$('filter').value=filter;$('filter').onchange=e=>{filter=e.target.value;feed()};feed=()=>{if(!log.hidden)$('feed').innerHTML=events.filter(x=>!filter||x.f===F[filter]).slice(0,18).map(x=>'<p>'+x.str+'</p>').join('')||tr('等待下一班…|Waiting for arrivals…')};feed();log.querySelector('.close').onclick=()=>{flags[5]=false;log.hidden=true;dirty=true}}
+for(let [i,f] of F.entries()){
+let pts=path(I[f.a].nodes[3],I[f.b].nodes[3]),curve=f.curve=new T.CurvePath;for(let j=1;j<pts.length;j++)curve.add(new T.LineCurve3(pts[j-1],pts[j]))
+let length=f.length=curve.getLength(),mat=new T.ShaderMaterial({transparent:true,opacity:.82,uniforms:{time:uniforms.time,style:{value:0},len:{value:length}},vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec2 v;uniform float time,style,len;void main(){float u=v.x*len*5.-time*1.4;if(fract(u)>style)discard;gl_FragColor=vec4(.93,.31,.14,.82);}'})
+let line=f.line=mesh(new T.TubeGeometry(curve,Math.ceil(length*10),.035,6),mat);line.position.y=.056;line.userData.obj=f;hits.push(line)
+let badge=new T.SpriteMaterial({map:texture(c=>{c.fillStyle='white';c.strokeStyle=coral;c.lineWidth=8;c.beginPath();c.arc(64,64,58,0,P*2);c.fill();c.stroke();c.fillStyle=ink;c.font='bold 66px system-ui';c.textAlign='center';c.fillText(['◫','▣','✎','◎','♕','◇','◉','▤'][i],64,87)},128),depthWrite:false})
+for(let j=0;j<Math.min(14,4+Math.floor(length/3));j++){let w={flow:f,phase:random(),p:V(),dir:j%2?-1:1,d:random()*length,speed:(i===1?.62:.32)+random()*.08,wait:0,color:palette[i%5],badge:new T.Sprite(badge)};w.bubble=label(tr('正在搬 |Carrying ')+f.c,V(),w);S.add(w.badge);people.push(w)}}
+for(let [i,n,special] of DATA.teachers){let s=I[i],w=s.teacher={name:en?'Prof. '+tr(n):tr(n)+'老師',bio:tr('你好，我是|Hello, I’m ')+tr(n)+tr('，專長是|. I specialize in ')+tr(special)+tr('。來和我一起探索|. Join me for ')+s.items[0].name+'。',s,p:s.p.clone().add(V(-.68,.03,.88)),color:teal,phase:0};w.label=label(w.name,w.p.clone().add(V(0,.81,0)),w,'teacher');people.push(w)}
+let dyn={},matrix=new T.Matrix4,root=new T.Matrix4
+for(let [k,g] of Object.entries({limb:new T.CapsuleGeometry(.5,.7,2,6),head:geos.s,hair:geos.d,box:geos.b,hat:geos.k,wheel:geos.t,shadow:new T.CircleGeometry(.5,12).rotateX(-P/2)})){let m=dyn[k]=new T.InstancedMesh(g,k==='shadow'?new T.MeshBasicMaterial({transparent:true,opacity:.22,color:0}):solid,people.length*12);m.instanceMatrix.setUsage(T.DynamicDrawUsage);m.frustumCulled=false;m.userData.list=[];S.add(m);if(k!=='shadow')hits.push(m)}
+function part(w,k,c,x,y,z,a,b=a,d=a,rx=0,ry=0){let m=dyn[k],j=m.count++;matrix.makeRotationFromEuler(new T.Euler(rx,ry,0)).scale(V(a,b,d)).setPosition(x,y,z).premultiply(root);m.setMatrixAt(j,matrix);m.setColorAt(j,C(c));m.userData.list[j]={obj:w}}
+update.push(dt=>{
+let s=chosen?.s||chosen,dist=O.getDistance()
+for(let f of F){f.line.visible=flags[2]||chosen===f||chosen?.flow===f||s===I[f.a]||s===I[f.b];f.line.material.uniforms.style.value=motion.matches?.6:({official:1,thematic:.6,pending:.3})[f.level]}
+legend.hidden=!F.some(f=>f.line.visible)
+for(let m of Object.values(dyn))m.count=0
+for(let w of people){let f=w.flow,angle=0,bob=0,step=0,size=f?T.MathUtils.clamp(dist/20,1,1.45):1.55
+if(f){if(w.wait>0){w.wait-=dt;if(w.wait<=0){event(w,2);w.dir*=-1;event(w,0)}}else{w.d+=dt*w.dir*w.speed;if(w.d>=f.length||w.d<=0){w.d=T.MathUtils.clamp(w.d,0,f.length);w.wait=1.4;event(w,1)}step=sin(time*9+w.phase*20);bob=Math.abs(step)*.012}
+let t=w.d/f.length,v=f.curve.getTangent(t).multiplyScalar(w.dir);angle=Math.atan2(v.x,v.z);w.p.copy(f.curve.getPoint(t)).add(V(v.z*.065,.04,-v.x*.065));w.badge.visible=flags[1]&&dist<16;w.badge.scale.setScalar(.17);w.badge.position.copy(w.p).y+=.5;w.bubble.visible=flags[0]&&dist<14;w.bubble.position.copy(w.p).y+=.72}
+root.makeRotationY(angle).scale(V(size,size,size)).setPosition(w.p.x,w.p.y+bob,w.p.z)
+let skin='#fac29c',hair=f?'#50362d':'#41394b'
+part(w,'shadow',ink,0,.004-bob,0,.19,1,.14);part(w,'limb',w.color,0,.153,0,.108,.09,.1);part(w,'head',skin,0,.281,0,.157);part(w,'hair',hair,0,.286,-.009,.173)
+for(let j of [-1,1]){part(w,'head',ink,j*.031,.278,.073,.014);part(w,'limb',ink,j*.029,.061,j*step*.025,.036,.062,.036,j*step*.55);part(w,'limb',skin,j*.067,.152,-j*step*.022,.029,.057,.029,-j*step*.45)}
+if(!f){part(w,'box',cream,0,.15,.055,.047,.06,.01);for(let j of [-1,1])part(w,'wheel',ink,j*.033,.28,.079,.059,.059,.06)}
+else{let i=F.indexOf(f);if(i%3===0)part(w,'hair',gold,0,.316,0,.19);if(i===6)part(w,'hat',brown,0,.38,0,.24,.09,.24);if(i===1)for(let j of [-1,1])part(w,'wheel',ink,0,.067,j*.12,.14,.14,.14,0,P/2);if(flags[1])part(w,'box',cream,0,.159,.09,.11,.08,.07)}}
+for(let m of Object.values(dyn)){m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true;m.boundingSphere=null}})
 motion.onchange=()=>dirty=true
 let prev=0
 function frame(now){let dt=Math.min(.08,(now-prev)/1000);prev=now;if(paused||motion.matches)dt=0;if(dt){min=(min+dt*10)%1440;time+=dt;dirty=true}
